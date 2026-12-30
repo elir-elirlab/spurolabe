@@ -1,0 +1,177 @@
+name: Release
+
+on:
+  # Publish to production PyPI only when a GitHub Release is published (e.g., tag v0.1.0).
+  release:
+    types: [published]
+  # Publish to TestPyPI only via manual trigger from the Actions tab.
+  workflow_dispatch:
+
+# Follow least-privilege defaults; publish jobs request id-token: write for PyPI OIDC.
+permissions:
+  contents: read
+
+# Prevent overlapping publishes on the same ref without cancelling an active upload.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-frontend:
+    name: Build Frontend Assets (Node 26)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      # Static dashboard assets and snapshot index.html are gitignored, so they must be built
+      # before packaging Python distributions; otherwise the published package will lack the UI.
+      - name: Build frontend static and snapshot assets
+        run: npm --prefix frontend run build:all
+
+      - name: Upload built frontend assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-frontend-assets
+          retention-days: 1
+          path: |
+            src/spurolabe/dashboard/static
+            src/spurolabe/templates/snapshot
+
+  build-dist:
+    name: Build & Verify Distributions (Python 3.13)
+    needs: build-frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download built frontend assets
+        uses: actions/download-artifact@v8
+        with:
+          name: release-frontend-assets
+          path: .
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # Cache the sysml-grpc binary downloaded automatically by opensysml during smoke tests.
+      - name: Cache opensysml sysml-grpc binary
+        uses: actions/cache@v6
+        with:
+          path: ~/.opensysml/bin
+          key: ${{ runner.os }}-${{ runner.arch }}-opensysml-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-opensysml-
+
+      # Guard against publishing a mismatched GitHub Release tag and pyproject.toml version.
+      # Pass tag_name via env to avoid shell injection from untrusted context interpolation.
+      - name: Verify release tag matches pyproject.toml version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"].strip()
+          data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          version = data["project"]["version"].strip()
+          expected_tag = f"v{version}"
+          if tag != expected_tag:
+              raise SystemExit(
+                  f"Release tag {tag!r} does not match pyproject.toml version {version!r} "
+                  f"(expected {expected_tag!r})."
+              )
+          print(f"Verified release tag matches pyproject.toml: {tag}")
+          PY
+
+      # Install the package (for runtime dependency license inspection) plus modern build/twine.
+      # twine>=6.1 is required for PEP 639 License-Expression and License-File metadata checks.
+      - name: Install package and release build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . build "twine>=6.1"
+
+      # Verify Python/npm runtime dependency licenses and built license notice synchronization.
+      - name: Check third-party licenses and notice synchronization
+        run: python scripts/check_licenses.py
+
+      # Build sdist (.tar.gz) first and then build the wheel (.whl) from that sdist into dist/.
+      - name: Build sdist and wheel distributions
+        run: python -m build --outdir dist
+
+      # Validate distribution metadata and README rendering before publishing.
+      - name: Check distributions with Twine
+        run: twine check --strict dist/*
+
+      # Inspect the exact built wheel contents and smoke-test CLI + dashboard in a clean venv.
+      - name: Verify and smoke-test built wheel
+        run: python scripts/verify_wheel.py --wheel-dir dist --skip-build --smoke-test
+
+      - name: Upload verified distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-package-distributions
+          retention-days: 1
+          path: dist/
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: build-dist
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/spurolabe
+    permissions:
+      # Required for PyPI Trusted Publishers (OIDC) authentication without API tokens.
+      id-token: write
+    steps:
+      - name: Download verified distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish distributions to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: build-dist
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/spurolabe
+    permissions:
+      # Required for PyPI Trusted Publishers (OIDC) authentication without API tokens.
+      id-token: write
+    steps:
+      - name: Download verified distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
