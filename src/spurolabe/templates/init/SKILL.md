@@ -51,7 +51,7 @@ Keep context lean by opening the detailed guides on demand:
 
 - **Before creating or structurally modifying `.spurolabe/model/*.sysml`**: Read `references/modeling-rules.md` for the **Core Profile v1** metamodel, Functional vs. Quality requirement guidance, 8-section canonical layout, Stop Rules, `MR-01`–`MR-10`, and verified `.sysml` template.
 - **When onboarding an existing codebase**: Use the sibling `spurolabe-import` skill together with `spurolabe discover` for 4-stage incremental model bootstrapping.
-- **When tagging a new language, adopting incrementally, or fixing `spurolabe check` errors/warnings**: Read `references/troubleshooting.md` for Python/TypeScript/Rust/C++ tag examples and fixes for `M1`–`M4`, `W1`–`W5`, `U0`–`U3`, orphans, `MISPLACED_TAG_ROLE`, and `AMBIGUOUS_TEST_MATCH`.
+- **When tagging a new language, adopting incrementally, or fixing `spurolabe check` errors/warnings**: Read `references/troubleshooting.md` for Python/TypeScript/Rust/C++ tag examples and fixes for `M1`–`M4`, `W1`–`W5`, `U0`–`U4`, `L1`–`L4`, orphans, `MISPLACED_TAG_ROLE`, and `AMBIGUOUS_TEST_MATCH`.
 
 ## 4. Quick CLI Reference
 
@@ -59,9 +59,9 @@ Keep context lean by opening the detailed guides on demand:
 - Sync bundled skills & managed files after upgrading Spurolabe: `spurolabe sync` (or `spurolabe sync --dry-run`)
 - Sync sidecar translation YAML files (multilingual mode): `spurolabe locale sync` (supports `--lang`, `--dry-run`, `--prune`)
 - Check traceability & CI gate: `spurolabe check` (attribution & coverage flags: `--unmodeled-mode <off|file|reachability> --unmodeled-scope <all|changed> --fail-on-unmodeled --coverage <glob> --fail-on-uncovered`)
-- Check impact of current changes (or pipe affected test files): `spurolabe impact` / `spurolabe impact --tests-only`
-- Simulate What-If impact before editing: `spurolabe impact --target <REQ|FUNC|Component>` or `spurolabe impact --file <path>`
+- Check impact of current changes (or include committed branch changes / pipe affected test files): `spurolabe impact` / `spurolabe impact --git-base main` / `spurolabe impact --tests-only`
+- Simulate What-If impact before editing: `spurolabe impact --target <REQ|FUNC|UC|Component>` or `spurolabe impact --file <path>`
 - Compare against prior IR snapshot (blocks leaf regressions by default): `spurolabe check --baseline .spurolabe/reports/baseline.json` (pass `--allow-regression` to override intentionally)
 - Save current IR snapshot: `spurolabe export --format json --output .spurolabe/reports/baseline.json`
-- Export shareable standalone HTML: `spurolabe export --format html --output dashboard.html`
-- Launch live localhost UI: `spurolabe dashboard`
+- Export shareable standalone HTML: `spurolabe export --format html --output dashboard.html` (supports `--git-base <ref>` and `--link-root <path-or-uri>`)
+- Launch live localhost UI: `spurolabe dashboard` (supports `--git-base <ref>` and `--link-root <path-or-uri>`)

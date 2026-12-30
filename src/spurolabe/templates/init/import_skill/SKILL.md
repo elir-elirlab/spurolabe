@@ -43,6 +43,7 @@ After the user approves the model draft:
 ### Stage 4: Baseline & Handoff
 1. Save the initial baseline snapshot:
    `spurolabe export --format json --output .spurolabe/reports/baseline.json`
+   For subsequent development, hand off to the `spurolabe` skill and run `spurolabe check --baseline .spurolabe/reports/baseline.json` to block leaf requirement regressions by default (pass `--allow-regression` only when a drop is intentional).
 2. Report final counts (`pass`, `warn`, `fail`, `unlinked`), the `Code Attribution` ratio and any remaining unmodeled entrypoints, remaining `[INFERRED]` items awaiting human review, any spec-vs-code gaps, and the next recommended domain/scope if importing incrementally.
 
 ## 2. Specification Handling Matrix (4 Patterns)
@@ -57,6 +58,6 @@ After the user approves the model draft:
 ## 3. Idempotent & Incremental Re-Import Rules
 
 When `.spurolabe/model/*.sysml` or `@func`/`@req` tags already exist (`existing_spurolabe` in `spurolabe discover`):
-- **Never renumber, rename, or delete existing `REQ-*` / `FUNC-*` IDs** (`MR-01`). Allocate new sequential IDs starting after the highest existing ID per domain.
+- **Never renumber, rename, or delete existing `REQ-*` / `FUNC-*` / `UC-*` IDs** (`MR-01`). Allocate new sequential IDs starting after the highest existing ID per domain.
 - **Never duplicate existing `@func` / `@req` tags** already listed in `existing_func_tags` / `existing_req_tags`.
-- Merge newly discovered `perform action`, `part`, `requirement`, and `allocate` entries cleanly into the existing 8-section `.sysml` structure.
+- Merge newly discovered `perform action`, `part`, `use case`, `requirement`, and `allocate` entries cleanly into the existing 8-section `.sysml` structure.
