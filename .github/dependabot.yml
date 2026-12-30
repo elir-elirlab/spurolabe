@@ -1,0 +1,80 @@
+# Dependabot configuration to group routine dependency updates into weekly PRs
+# and avoid PR noise while preserving Conventional Commits prefixes.
+version: 2
+
+updates:
+  # Group all GitHub Actions workflow updates into a single weekly PR.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Group frontend npm minor/patch updates separately by dependency type:
+  # - development updates do not change THIRD_PARTY_LICENSES.txt and can be merged directly when CI passes.
+  # - production updates require running `npm --prefix frontend run build:all && npm --prefix frontend run licenses:sync`.
+  # Other major updates remain individual PRs so breaking changes do not block routine updates.
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    ignore:
+      # Hold TypeScript on 6.0 until typescript-eslint and Vite tooling natively
+      # support the TypeScript 7 (Go-native) compiler architecture.
+      - dependency-name: "typescript"
+        versions:
+          - ">=7.0.0"
+    groups:
+      frontend-development:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      frontend-production:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Group Python minor/patch updates in pyproject.toml into a single weekly PR.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    ignore:
+      # Intentionally capped at <0.26 in pyproject.toml for grammar parser compatibility
+      # (tree-sitter-python / typescript / javascript / rust / cpp).
+      - dependency-name: "tree-sitter"
+        versions:
+          - ">=0.26.0"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

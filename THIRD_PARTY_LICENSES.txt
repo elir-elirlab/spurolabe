@@ -6,7 +6,7 @@ Total bundled packages: 20
 
 ================================================================================
 Package: @dagrejs/dagre
-Version: 3.1.4
+Version: 3.1.5
 License: MIT
 Repository: https://github.com/dagrejs/dagre.git
 
@@ -32,7 +32,7 @@ THE SOFTWARE.
 
 ================================================================================
 Package: @dagrejs/graphlib
-Version: 4.0.8
+Version: 4.1.0
 License: MIT
 Repository: https://github.com/dagrejs/graphlib.git
 
@@ -58,7 +58,7 @@ THE SOFTWARE.
 
 ================================================================================
 Package: @xyflow/react
-Version: 13.0.3
+Version: 13.1.0
 License: MIT
 Repository: git+https://github.com/xyflow/xyflow.git
 
@@ -86,7 +86,7 @@ SOFTWARE.
 
 ================================================================================
 Package: @xyflow/system
-Version: 1.0.1
+Version: 1.0.2
 License: MIT
 Repository: git+https://github.com/xyflow/xyflow.git
 
@@ -472,7 +472,7 @@ SOFTWARE.
 
 ================================================================================
 Package: zustand
-Version: 5.1.0
+Version: 5.1.1
 License: MIT
 Repository: git+https://github.com/pmndrs/zustand.git
 
