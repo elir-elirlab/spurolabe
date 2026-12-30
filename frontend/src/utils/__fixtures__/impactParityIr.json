@@ -1,0 +1,624 @@
+{
+  "schema_version": "0.2.0",
+  "generated_at": "2026-12-28T00:00:00+09:00",
+  "workspace_root": "/tmp/parity-app",
+  "toolchain": {
+    "opensysml_version": "0.14.0",
+    "model_files": [".spurolabe/model/system.sysml"],
+    "adapter_version": "0.2.0"
+  },
+  "provenance": {
+    "git_commit": "deadbeef1234567890",
+    "git_dirty": true,
+    "git_base_ref": null,
+    "git_changed_files": [
+      "src/engine.py",
+      ".spurolabe/model/system.sysml",
+      ".spurolabe/docs/decisions/0002-old-sync.md",
+      ".spurolabe/attachments/REQ-PAR-0001/spec.md",
+      "tests/test_engine.py",
+      "scripts/misc.py"
+    ],
+    "test_report_path": ".spurolabe/reports/pytest.xml",
+    "test_report_timestamp": "2026-12-28T00:00:00+09:00"
+  },
+  "summary": {
+    "model_valid": true,
+    "overall_status": "pass",
+    "counts": {
+      "all_requirements_total": 3,
+      "leaf_requirements_total": 2,
+      "pass": 2,
+      "warn": 0,
+      "fail": 0,
+      "unlinked": 0,
+      "functions_total": 4,
+      "use_cases_total": 0,
+      "test_cases_total": 2,
+      "orphan_code_links": 0,
+      "structural_errors": 0
+    },
+    "ci_gate": {
+      "passed": true,
+      "exit_code": 0,
+      "allow_unlinked": true,
+      "blocking_reasons": []
+    }
+  },
+  "diagnostics": [],
+  "requirements": [
+    {
+      "req_id": "REQ-SYS-0001",
+      "parent_req_id": null,
+      "children_req_ids": ["REQ-PAR-0001", "REQ-PAR-0002"],
+      "is_leaf": false,
+      "qname": "ParityApp::SystemReqs",
+      "def_qname": null,
+      "title": "System Requirements",
+      "description": "Root requirement group.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 40,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      },
+      "satisfied_by": [],
+      "allocated_functions": [],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [],
+      "test_case_ids": [],
+      "warning_reasons": [],
+      "overall_status": "pass"
+    },
+    {
+      "req_id": "REQ-PAR-0001",
+      "parent_req_id": "REQ-SYS-0001",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "ParityApp::SystemReqs::ProcessJob",
+      "def_qname": null,
+      "title": "Process Job",
+      "description": "Process incoming jobs reliably.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 42,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      },
+      "satisfied_by": [],
+      "allocated_functions": ["FUNC-PAR-0002"],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [],
+      "test_case_ids": ["tests/test_engine.py::test_process"],
+      "warning_reasons": [],
+      "attachments": [
+        {
+          "path": ".spurolabe/attachments/REQ-PAR-0001/spec.md",
+          "name": "spec.md",
+          "label": "Engine Spec",
+          "kind": "markdown",
+          "media_type": "text/markdown",
+          "size_bytes": 42,
+          "exists": true
+        }
+      ],
+      "overall_status": "pass"
+    },
+    {
+      "req_id": "REQ-PAR-0002",
+      "parent_req_id": "REQ-SYS-0001",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "ParityApp::SystemReqs::PublishResult",
+      "def_qname": null,
+      "title": "Publish Result",
+      "description": "Publish validated job results.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 45,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      },
+      "satisfied_by": [],
+      "allocated_functions": ["FUNC-PAR-0003"],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [],
+      "test_case_ids": ["tests/test_publish.py::test_publish"],
+      "warning_reasons": [],
+      "overall_status": "pass"
+    }
+  ],
+  "functions": [
+    {
+      "func_id": "FUNC-PAR-0001",
+      "qname": "ParityApp::sys::gateway::receiveRequest",
+      "title": "Receive Request",
+      "description": null,
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "ParityApp::sys::gateway",
+      "allocated_req_ids": [],
+      "impl_links": [
+        {
+          "func_id": "FUNC-PAR-0001",
+          "file": "src/gateway.py",
+          "line": 10,
+          "symbol": "receive_request",
+          "snippet": "def receive_request(): pass",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 10,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      }
+    },
+    {
+      "func_id": "FUNC-PAR-0002",
+      "qname": "ParityApp::sys::engine::processJob",
+      "title": "Process Job",
+      "description": null,
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "ParityApp::sys::engine",
+      "allocated_req_ids": ["REQ-PAR-0001"],
+      "impl_links": [
+        {
+          "func_id": "FUNC-PAR-0002",
+          "file": "src/engine.py",
+          "line": 12,
+          "symbol": "process_job",
+          "snippet": "def process_job(): pass",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 14,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      }
+    },
+    {
+      "func_id": "FUNC-PAR-0003",
+      "qname": "ParityApp::sys::engine::publishResult",
+      "title": "Publish Result",
+      "description": null,
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "ParityApp::sys::engine",
+      "allocated_req_ids": ["REQ-PAR-0002"],
+      "impl_links": [
+        {
+          "func_id": "FUNC-PAR-0003",
+          "file": "src/publish.py",
+          "line": 8,
+          "symbol": "publish_result",
+          "snippet": "def publish_result(): pass",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 18,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      }
+    },
+    {
+      "func_id": "FUNC-PAR-0004",
+      "qname": "ParityApp::sys::storage::archiveResult",
+      "title": "Archive Result",
+      "description": null,
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "ParityApp::sys::storage",
+      "allocated_req_ids": [],
+      "impl_links": [
+        {
+          "func_id": "FUNC-PAR-0004",
+          "file": "src/archive.py",
+          "line": 6,
+          "symbol": "archive_result",
+          "snippet": "def archive_result(): pass",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "none",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 22,
+        "column": null,
+        "end_line": null,
+        "end_column": null
+      }
+    }
+  ],
+  "actors": [],
+  "use_cases": [],
+  "test_cases": [
+    {
+      "test_id": "tests/test_engine.py::test_process",
+      "req_ids": ["REQ-PAR-0001"],
+      "file": "tests/test_engine.py",
+      "line": 4,
+      "symbol": "test_process",
+      "snippet": "assert True",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "test_process",
+          "status": "pass",
+          "duration_ms": 2,
+          "message": null
+        }
+      ]
+    },
+    {
+      "test_id": "tests/test_publish.py::test_publish",
+      "req_ids": ["REQ-PAR-0002"],
+      "file": "tests/test_publish.py",
+      "line": 5,
+      "symbol": "test_publish",
+      "snippet": "assert True",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "test_publish",
+          "status": "pass",
+          "duration_ms": 3,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "nodes": [
+      {
+        "id": "ParityApp::sys::gateway",
+        "qname": "ParityApp::sys::gateway",
+        "name": "ApiGateway",
+        "description": null,
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "ParityApp::ApiGatewayDef",
+        "func_id": null,
+        "owned_func_ids": ["FUNC-PAR-0001"],
+        "parent_id": null,
+        "children_ids": [],
+        "ports": [],
+        "allocated_req_ids": [],
+        "status": "pass",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 25,
+          "column": null,
+          "end_line": null,
+          "end_column": null
+        }
+      },
+      {
+        "id": "ParityApp::sys::engine",
+        "qname": "ParityApp::sys::engine",
+        "name": "CoreEngine",
+        "description": null,
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "ParityApp::CoreEngineDef",
+        "func_id": null,
+        "owned_func_ids": ["FUNC-PAR-0002", "FUNC-PAR-0003"],
+        "parent_id": null,
+        "children_ids": [],
+        "ports": [],
+        "allocated_req_ids": [],
+        "status": "pass",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 26,
+          "column": null,
+          "end_line": null,
+          "end_column": null
+        }
+      },
+      {
+        "id": "ParityApp::sys::storage",
+        "qname": "ParityApp::sys::storage",
+        "name": "ResultStore",
+        "description": null,
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "ParityApp::ResultStoreDef",
+        "func_id": null,
+        "owned_func_ids": ["FUNC-PAR-0004"],
+        "parent_id": null,
+        "children_ids": [],
+        "ports": [],
+        "allocated_req_ids": [],
+        "status": "none",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 27,
+          "column": null,
+          "end_line": null,
+          "end_column": null
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "conn_0",
+        "from_node_id": "ParityApp::sys::gateway",
+        "from_port_id": null,
+        "to_node_id": "ParityApp::sys::engine",
+        "to_port_id": null,
+        "label": "AnalyzeRequest",
+        "location": null
+      },
+      {
+        "id": "conn_1",
+        "from_node_id": "ParityApp::sys::engine",
+        "from_port_id": null,
+        "to_node_id": "ParityApp::sys::storage",
+        "to_port_id": null,
+        "label": "StorePayload",
+        "location": null
+      }
+    ],
+    "mermaid": null
+  },
+  "behaviors": [
+    {
+      "id": "ParityApp::EngineLifecycle",
+      "qname": "ParityApp::EngineLifecycle",
+      "kind": "state def",
+      "func_id": null,
+      "owner_component_id": "ParityApp::sys::engine",
+      "states": [],
+      "transitions": [],
+      "mermaid": null
+    }
+  ],
+  "activities": [
+    {
+      "id": "ParityApp::ProcessingFlow",
+      "qname": "ParityApp::ProcessingFlow",
+      "name": "ProcessingFlow",
+      "description": null,
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "owner_component_id": null,
+      "nodes": [
+        {
+          "id": "n_start",
+          "qname": "start",
+          "name": "start",
+          "node_kind": "start",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": null
+        },
+        {
+          "id": "n_recv",
+          "qname": "recv",
+          "name": "receiveRequest",
+          "node_kind": "action",
+          "func_id": "FUNC-PAR-0001",
+          "owner_component_id": "ParityApp::sys::gateway",
+          "allocated_req_ids": [],
+          "status": "pass",
+          "location": null
+        },
+        {
+          "id": "n_proc",
+          "qname": "proc",
+          "name": "processJob",
+          "node_kind": "action",
+          "func_id": "FUNC-PAR-0002",
+          "owner_component_id": "ParityApp::sys::engine",
+          "allocated_req_ids": ["REQ-PAR-0001"],
+          "status": "pass",
+          "location": null
+        },
+        {
+          "id": "n_decide",
+          "qname": "shouldPublish",
+          "name": "shouldPublish",
+          "node_kind": "decision",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": null
+        },
+        {
+          "id": "n_dead_fork",
+          "qname": "deadFork",
+          "name": "deadFork",
+          "node_kind": "fork",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": null
+        },
+        {
+          "id": "n_pub",
+          "qname": "pub",
+          "name": "publishResult",
+          "node_kind": "action",
+          "func_id": "FUNC-PAR-0003",
+          "owner_component_id": "ParityApp::sys::engine",
+          "allocated_req_ids": ["REQ-PAR-0002"],
+          "status": "pass",
+          "location": null
+        },
+        {
+          "id": "n_arch",
+          "qname": "arch",
+          "name": "archiveResult",
+          "node_kind": "action",
+          "func_id": "FUNC-PAR-0004",
+          "owner_component_id": "ParityApp::sys::storage",
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": null
+        },
+        {
+          "id": "n_end",
+          "qname": "end",
+          "name": "end",
+          "node_kind": "end",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": null
+        }
+      ],
+      "edges": [
+        {
+          "id": "e0",
+          "from_node_id": "n_start",
+          "to_node_id": "n_recv",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": null
+        },
+        {
+          "id": "e1",
+          "from_node_id": "n_recv",
+          "to_node_id": "n_proc",
+          "edge_kind": "flow",
+          "guard": null,
+          "item_label": "JobPayload",
+          "location": null
+        },
+        {
+          "id": "e2",
+          "from_node_id": "n_proc",
+          "to_node_id": "n_decide",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": null
+        },
+        {
+          "id": "e3",
+          "from_node_id": "n_decide",
+          "to_node_id": "n_pub",
+          "edge_kind": "control",
+          "guard": "valid",
+          "item_label": null,
+          "location": null
+        },
+        {
+          "id": "e4",
+          "from_node_id": "n_pub",
+          "to_node_id": "n_arch",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": null
+        },
+        {
+          "id": "e5",
+          "from_node_id": "n_arch",
+          "to_node_id": "n_end",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": null
+        },
+        {
+          "id": "e6",
+          "from_node_id": "n_proc",
+          "to_node_id": "n_dead_fork",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": null
+        },
+        {
+          "id": "e7",
+          "from_node_id": "n_dead_fork",
+          "to_node_id": "n_end",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": null
+        }
+      ],
+      "mermaid": null,
+      "location": null
+    }
+  ],
+  "decisions": [
+    {
+      "adr_id": "ADR-0001",
+      "title": "Async Engine Execution",
+      "status": "accepted",
+      "date": "2026-12-20",
+      "superseded_by": null,
+      "linked_req_ids": ["REQ-PAR-0001"],
+      "linked_func_ids": [],
+      "linked_uc_ids": [],
+      "context": null,
+      "decision": "Process jobs asynchronously.",
+      "consequences": null,
+      "file": ".spurolabe/docs/decisions/0001-async-engine.md",
+      "line": 1
+    },
+    {
+      "adr_id": "ADR-0002",
+      "title": "Legacy Sync Execution",
+      "status": "deprecated",
+      "date": "2026-12-10",
+      "superseded_by": "ADR-0001",
+      "linked_req_ids": ["REQ-PAR-0002"],
+      "linked_func_ids": [],
+      "linked_uc_ids": [],
+      "context": null,
+      "decision": "Deprecated synchronous execution.",
+      "consequences": null,
+      "file": ".spurolabe/docs/decisions/0002-old-sync.md",
+      "line": 1
+    }
+  ],
+  "orphan_code_links": [],
+  "diff": null
+}

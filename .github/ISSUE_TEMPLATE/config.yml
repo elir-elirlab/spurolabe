@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/elir-elirlab/spurolabe/security/advisories/new
+    about: Please report security issues privately via GitHub Private Vulnerability Reporting instead of public issues.
+  - name: Contributing & Modeling Guide
+    url: https://github.com/elir-elirlab/spurolabe/blob/main/CONTRIBUTING.md
+    about: Setup instructions, self-dogfooding policy (Tiers 1–3), and pre-PR verification checklist.

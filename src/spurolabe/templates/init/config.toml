@@ -1,0 +1,77 @@
+# Model files or directories to parse via opensysml SDK
+model_paths = [".spurolabe/model"]
+
+# ADR Markdown directories (YAML frontmatter + Context / Decision / Consequences)
+decision_paths = [".spurolabe/docs/decisions"]
+
+# Requirement attachment directories referenced by @attach directives in requirement doc blocks
+attachment_paths = [".spurolabe/attachments"]
+
+# Natural language for SysML v2 doc comments, notes, and element names (e.g. "en", "ja")
+model_language = "en"
+
+# Optional sidecar translation locales (empty = single-language modeling; e.g. ["ja"] or ["ja", "es"])
+model_locales = []
+
+# Sidecar translation YAML directories (<lang>.yaml) used when model_locales is non-empty
+locale_paths = [".spurolabe/locales"]
+
+# Maximum lines stored per extracted code snippet inside IR / HTML snapshots
+max_snippet_lines = 40
+
+# Source and test scan roots (test_paths supports globs; test_paths overrides src_paths on overlap)
+src_paths = ["src"]
+test_paths = [
+  "tests",
+  "**/__tests__/**",
+  "**/test/**",
+  "**/*.test.*",
+  "**/*.spec.*",
+  "**/*_test.*",
+]
+
+# Directories excluded from CodeScanner
+exclude = [
+  ".git",
+  ".venv",
+  "node_modules",
+  "dist",
+  "build",
+  "target",
+  ".spurolabe/reports",
+]
+
+# JUnit XML paths or glob patterns (supports multiple files for polyglot repos)
+junit_xml = [".spurolabe/reports/junit/*.xml"]
+
+# CI gate and editor link defaults (set strict = true to fail on unlinked requirements)
+strict = false
+link_root = ""
+
+# Local dashboard server settings (localhost only)
+[dashboard]
+host = "127.0.0.1"
+port = 8765
+
+# Bottom-up multi-language code attribution (detect unmodeled files, entrypoints, and functions)
+[code_attribution]
+# "off" | "file" | "reachability"
+mode = "reachability"
+# "all" | "changed" (working tree + --git-base)
+scope = "all"
+# "warn" | "fail" | "fail_on_new" (requires --baseline)
+enforcement = "warn"
+# Exempt impl or test helper files (e.g. "**/test/setup.ts", "**/conftest.py") from unmodeled/untracked warnings
+ignore = [
+  "**/__init__.py",
+  "**/*.d.ts",
+  "**/types/**",
+]
+# Cobertura XML / LCOV report globs for dynamic line-coverage analysis (empty when no files match)
+coverage_reports = [
+  ".spurolabe/reports/coverage/*.xml",
+  ".spurolabe/reports/coverage/*.info",
+  ".spurolabe/reports/coverage/*.lcov",
+]
+# "warn" | "fail" | "fail_on_new" (requires --baseline) for U4_UNCOVERED_BEHAVIOR
+coverage_enforcement = "warn"

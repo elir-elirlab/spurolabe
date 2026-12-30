@@ -1,0 +1,81 @@
+name: Bug Report
+description: Report a bug in the CLI, model engine, scanners, dashboard, or bundled skills.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please **do not** post security vulnerabilities here — use the repository's **Security** tab (`SECURITY.md`) instead. Redact any private paths, tokens, or secrets before submitting.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - CLI (init / sync / discover / check / export / dashboard)
+        - OpenSysML / Model Linter (M1–M4)
+        - Code Scanner (@func / @req)
+        - JUnit XML Parser & Matcher
+        - Web Dashboard / HTML Snapshot
+        - Editor Deep Links
+        - Agent Skills
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - WSL2
+        - CI (GitHub Actions / other)
+    validations:
+      required: true
+
+  - type: input
+    id: spurolabe_version
+    attributes:
+      label: Spurolabe Version
+      description: Output of `spurolabe --version`
+      placeholder: e.g. spurolabe 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: runtime_versions
+    attributes:
+      label: Runtime Versions & Target Stack (optional)
+      description: Python / Node.js versions and target project language or test runner.
+      placeholder: e.g. Python 3.13, Node 26, TypeScript + Vitest
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened?
+      description: Describe the actual behavior and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Include minimal steps, commands, and (if relevant) a small `.sysml` or code snippet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Diagnostics / Console Output (optional)
+      description: Paste CLI output, `spurolabe check` diagnostics, or browser console errors.
+      render: shell
+    validations:
+      required: false

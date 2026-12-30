@@ -1,0 +1,63 @@
+# Self-dogfooding configuration for the Spurolabe repository itself.
+model_paths = [".spurolabe/model"]
+decision_paths = [".spurolabe/docs/decisions"]
+attachment_paths = [".spurolabe/attachments"]
+model_language = "en"
+model_locales = ["ja"]
+locale_paths = [".spurolabe/locales"]
+max_snippet_lines = 40
+
+# Scan both Python backend and React TypeScript frontend sources.
+src_paths = ["src/spurolabe", "frontend/src"]
+test_paths = [
+  "tests",
+  "**/__tests__/**",
+  "**/test/**",
+  "**/*.test.*",
+  "**/*.spec.*",
+  "**/*_test.*",
+]
+
+# Exclude fixture apps, starter templates, built static assets, and generated reports.
+exclude = [
+  ".git",
+  ".venv",
+  "node_modules",
+  "dist",
+  "build",
+  "target",
+  ".spurolabe/reports",
+  "tests/fixtures",
+  "src/spurolabe/templates",
+  "src/spurolabe/dashboard/static",
+]
+
+# Combine Python pytest and frontend Vitest JUnit XML outputs.
+junit_xml = [".spurolabe/reports/junit/*.xml"]
+
+# Allow planned unlinked requirements during active development (use --strict for release gate).
+strict = false
+link_root = ""
+
+# Local dashboard server settings (loopback only).
+[dashboard]
+host = "127.0.0.1"
+port = 8765
+
+# Bottom-up multi-language code attribution settings.
+[code_attribution]
+mode = "reachability"
+scope = "all"
+enforcement = "warn"
+ignore = [
+  "**/__init__.py",
+  "**/*.d.ts",
+  "**/types/**",
+  "**/test/setup.ts",
+]
+coverage_reports = [
+  ".spurolabe/reports/coverage/*.xml",
+  ".spurolabe/reports/coverage/*.info",
+  ".spurolabe/reports/coverage/*.lcov",
+]
+coverage_enforcement = "warn"

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="1" tests="8" time="0.042">
+    <testcase classname="tests.test_task_api" name="test_task_crud[Buy milk]" file="tests/test_task_api.py" time="0.005" />
+    <testcase classname="tests.test_task_api" name="test_task_crud[Write specs]" file="tests/test_task_api.py" time="0.004" />
+    <testcase classname="tests.test_task_api" name="test_title_length_limit" file="tests/test_task_api.py" time="0.003" />
+    <testcase classname="tests.test_task_api" name="test_due_date_validation[iso_date]" file="tests/test_task_api.py" time="0.005" />
+    <testcase classname="tests.test_task_api" name="test_due_date_validation[timezone_strict]" file="tests/test_task_api.py" time="0.001">
+      <skipped type="pytest.skip" message="Strict timezone offset validation pending" />
+    </testcase>
+    <testcase classname="tests.test_task_store" name="test_persist_tasks" file="tests/test_task_store.py" time="0.006" />
+    <testcase classname="tests.test_task_store" name="test_archive_completed_tasks" file="tests/test_task_store.py" time="0.005" />
+    <testcase classname="tests.test_notifier" name="test_send_due_date_alert" file="tests/test_notifier.py" time="0.004" />
+  </testsuite>
+</testsuites>

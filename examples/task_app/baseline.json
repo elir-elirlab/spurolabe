@@ -1,0 +1,2115 @@
+{
+  "schema_version": "0.2.0",
+  "generated_at": "2026-12-01T09:00:00+00:00",
+  "workspace_root": "/workspace/examples/task_app",
+  "toolchain": {
+    "opensysml_version": "v0.14.0",
+    "model_files": [
+      ".spurolabe/model/system.sysml"
+    ],
+    "adapter_version": "0.2.0"
+  },
+  "provenance": {
+    "git_commit": "cd0c41cacdd60bf2671c6826e9c60d24015d95aa",
+    "git_dirty": true,
+    "git_base_ref": null,
+    "git_changed_files": [],
+    "test_report_path": "reports/pytest.xml, reports/vitest.xml",
+    "test_report_timestamp": "2026-12-27T00:04:37+09:00"
+  },
+  "summary": {
+    "model_valid": true,
+    "overall_status": "unlinked",
+    "counts": {
+      "all_requirements_total": 11,
+      "leaf_requirements_total": 8,
+      "pass": 5,
+      "warn": 1,
+      "fail": 0,
+      "unlinked": 2,
+      "functions_total": 9,
+      "use_cases_total": 0,
+      "test_cases_total": 7,
+      "orphan_code_links": 0,
+      "structural_errors": 0
+    },
+    "ci_gate": {
+      "passed": true,
+      "exit_code": 0,
+      "allow_unlinked": true,
+      "blocking_reasons": []
+    }
+  },
+  "diagnostics": [],
+  "requirements": [
+    {
+      "req_id": "REQ-API-0001",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::taskCrudApi",
+      "def_qname": null,
+      "title": "taskCrudApi",
+      "description": "REST API exposes task CRUD endpoints with normalized payloads.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 206,
+        "column": 13,
+        "end_line": 211,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-API-0001"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-API-0001",
+          "file": "src/task_api.py",
+          "line": 11,
+          "symbol": "handle_task_crud",
+          "snippet": "def handle_task_crud(\n    title: str,\n    due_date: str | None = None,\n    status: str = \"open\",\n) -> dict[str, str | None]:\n    \"\"\"Create or normalize a validated task payload for API responses.\"\"\"\n    cleaned = title.strip()\n    if not cleaned or len(cleaned) > MAX_TITLE_LENGTH:\n        raise ValueError(\"Invalid task title length.\")\n    if due_date is not None:\n        validate_due_date(due_date)\n    return {\"title\": cleaned, \"due_date\": due_date, \"status\": status}",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [
+        "tests/test_task_api.py::test_task_crud"
+      ],
+      "warning_reasons": [],
+      "overall_status": "pass",
+      "attachments": [
+        {
+          "path": ".spurolabe/attachments/REQ-API-0001/task-api-spec.md",
+          "name": "task-api-spec.md",
+          "label": "Task API Specification",
+          "kind": "markdown",
+          "media_type": "text/markdown",
+          "size_bytes": 1050,
+          "exists": true
+        },
+        {
+          "path": ".spurolabe/attachments/REQ-API-0001/task-payload-sample.json",
+          "name": "task-payload-sample.json",
+          "label": "Sample Task JSON Payload",
+          "kind": "json",
+          "media_type": "application/json",
+          "size_bytes": 210,
+          "exists": true
+        }
+      ]
+    },
+    {
+      "req_id": "REQ-API-0002",
+      "parent_req_id": "REQ-QUAL-0001",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::qualityReqs::titleLengthLimit",
+      "def_qname": "TaskApp::MaxTitleLengthReq",
+      "title": "titleLengthLimit",
+      "description": "Task title length limit must not exceed 120 characters.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [
+        "api.maxTitleLength <= 120"
+      ],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 235,
+        "column": 13,
+        "end_line": 237,
+        "end_column": 14
+      },
+      "satisfied_by": [
+        {
+          "qname": "TaskApp::taskApp::taskApi",
+          "func_id": null,
+          "status": "holds",
+          "inherited_from_req_id": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 242,
+            "column": 5,
+            "end_line": 242,
+            "end_column": 73
+          }
+        }
+      ],
+      "allocated_functions": [
+        "FUNC-API-0001"
+      ],
+      "model_verifications": [],
+      "model_check_status": "holds",
+      "impl_links": [
+        {
+          "func_id": "FUNC-API-0001",
+          "file": "src/task_api.py",
+          "line": 11,
+          "symbol": "handle_task_crud",
+          "snippet": "def handle_task_crud(\n    title: str,\n    due_date: str | None = None,\n    status: str = \"open\",\n) -> dict[str, str | None]:\n    \"\"\"Create or normalize a validated task payload for API responses.\"\"\"\n    cleaned = title.strip()\n    if not cleaned or len(cleaned) > MAX_TITLE_LENGTH:\n        raise ValueError(\"Invalid task title length.\")\n    if due_date is not None:\n        validate_due_date(due_date)\n    return {\"title\": cleaned, \"due_date\": due_date, \"status\": status}",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [
+        "tests/test_task_api.py::test_title_length_limit"
+      ],
+      "warning_reasons": [],
+      "overall_status": "pass",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-API-0003",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::dueDateValidationApi",
+      "def_qname": null,
+      "title": "dueDateValidationApi",
+      "description": "API validates ISO 8601 due dates and rejects malformed inputs.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 213,
+        "column": 13,
+        "end_line": 215,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-API-0002"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-API-0002",
+          "file": "src/task_api.py",
+          "line": 26,
+          "symbol": "validate_due_date",
+          "snippet": "def validate_due_date(raw_due_date: str) -> date:\n    \"\"\"Parse and validate an ISO 8601 due date string.\"\"\"\n    return date.fromisoformat(raw_due_date)",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [
+        "tests/test_task_api.py::test_due_date_validation"
+      ],
+      "warning_reasons": [
+        "W3_PARTIAL_SKIP"
+      ],
+      "overall_status": "warn",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-QUAL-0001",
+      "parent_req_id": "REQ-SYS-0001",
+      "children_req_ids": [
+        "REQ-API-0002"
+      ],
+      "is_leaf": false,
+      "qname": "TaskApp::taskAppReqs::qualityReqs",
+      "def_qname": null,
+      "title": "qualityReqs",
+      "description": "Non-functional and boundary constraints enforced by model checks and tests.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 232,
+        "column": 9,
+        "end_line": 238,
+        "end_column": 10
+      },
+      "satisfied_by": [],
+      "allocated_functions": [],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [],
+      "test_case_ids": [],
+      "warning_reasons": [],
+      "overall_status": "pass",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-STR-0001",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::taskPersistence",
+      "def_qname": null,
+      "title": "taskPersistence",
+      "description": "Active tasks are persisted reliably in storage across requests.",
+      "review_status": "inferred",
+      "inferred_source": "src/task_store.py",
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 217,
+        "column": 13,
+        "end_line": 219,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-STR-0001"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-STR-0001",
+          "file": "src/task_store.py",
+          "line": 14,
+          "symbol": "persist_task",
+          "snippet": "    def persist_task(self, item: dict[str, str | None]) -> list[dict[str, str | None]]:\n        \"\"\"Append an active task record and return a shallow copy of stored items.\"\"\"\n        self._items.append(dict(item))\n        return list(self._items)",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [
+        "tests/test_task_store.py::test_persist_tasks"
+      ],
+      "warning_reasons": [],
+      "overall_status": "pass",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-STR-0002",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::completedTaskArchival",
+      "def_qname": null,
+      "title": "completedTaskArchival",
+      "description": "Completed tasks can be archived separately from active board items.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 221,
+        "column": 13,
+        "end_line": 223,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-STR-0002"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-STR-0002",
+          "file": "src/task_store.py",
+          "line": 20,
+          "symbol": "archive_completed_tasks",
+          "snippet": "    def archive_completed_tasks(self) -> list[dict[str, str | None]]:\n        \"\"\"Move completed tasks out of the active store into the archive list.\"\"\"\n        remaining: list[dict[str, str | None]] = []\n        for item in self._items:\n            if item.get(\"status\") == \"completed\":\n                archived_copy = dict(item)\n                archived_copy[\"status\"] = \"archived\"\n                self._archived.append(archived_copy)\n            else:\n                remaining.append(item)\n        self._items = remaining\n        return list(self._archived)",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [],
+      "warning_reasons": [],
+      "overall_status": "unlinked",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-SYS-0001",
+      "parent_req_id": null,
+      "children_req_ids": [
+        "REQ-QUAL-0001",
+        "REQ-SYS-0002"
+      ],
+      "is_leaf": false,
+      "qname": "TaskApp::taskAppReqs",
+      "def_qname": null,
+      "title": "taskAppReqs",
+      "description": "Top-level requirements for the TaskApp showcase workspace.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 184,
+        "column": 5,
+        "end_line": 239,
+        "end_column": 6
+      },
+      "satisfied_by": [],
+      "allocated_functions": [],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [],
+      "test_case_ids": [],
+      "warning_reasons": [],
+      "overall_status": "unlinked",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-SYS-0002",
+      "parent_req_id": "REQ-SYS-0001",
+      "children_req_ids": [
+        "REQ-API-0001",
+        "REQ-API-0003",
+        "REQ-STR-0001",
+        "REQ-STR-0002",
+        "REQ-UI-0001",
+        "REQ-UI-0002",
+        "REQ-UI-0003"
+      ],
+      "is_leaf": false,
+      "qname": "TaskApp::taskAppReqs::functionalReqs",
+      "def_qname": null,
+      "title": "functionalReqs",
+      "description": "Core functional requirements across UI, API, storage, and notifications.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 187,
+        "column": 9,
+        "end_line": 230,
+        "end_column": 10
+      },
+      "satisfied_by": [],
+      "allocated_functions": [],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [],
+      "test_case_ids": [],
+      "warning_reasons": [],
+      "overall_status": "unlinked",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-UI-0001",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::taskBoardUi",
+      "def_qname": null,
+      "title": "taskBoardUi",
+      "description": "Users can browse tasks across lifecycle columns with status badges.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 190,
+        "column": 13,
+        "end_line": 194,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-UI-0001"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-UI-0001",
+          "file": "src/web_client.tsx",
+          "line": 11,
+          "symbol": "renderTaskBoard",
+          "snippet": "export function renderTaskBoard(tasks: TaskItem[]): string[] {\n  return tasks.map((task) => {\n    const suffix = task.dueDate ? ` (${task.dueDate})` : ''\n    return `[${task.status}] ${task.title}${suffix}`\n  })\n}",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [
+        "tests/web_client.test.tsx::renders task board with status badges"
+      ],
+      "warning_reasons": [],
+      "overall_status": "pass",
+      "attachments": [
+        {
+          "path": ".spurolabe/attachments/REQ-UI-0001/board-wireframe.png",
+          "name": "board-wireframe.png",
+          "label": "Task Board Wireframe",
+          "kind": "image",
+          "media_type": "image/png",
+          "size_bytes": 1295,
+          "exists": true
+        }
+      ]
+    },
+    {
+      "req_id": "REQ-UI-0002",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::dueDateFilterUi",
+      "def_qname": null,
+      "title": "dueDateFilterUi",
+      "description": "Users can filter tasks by their due date in the board view.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 196,
+        "column": 13,
+        "end_line": 198,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-UI-0002"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-UI-0002",
+          "file": "src/web_client.tsx",
+          "line": 19,
+          "symbol": "filterByDueDate",
+          "snippet": "export function filterByDueDate(tasks: TaskItem[], targetDueDate: string): TaskItem[] {\n  return tasks.filter((task) => task.dueDate === targetDueDate)\n}",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [],
+      "warning_reasons": [],
+      "overall_status": "unlinked",
+      "attachments": []
+    },
+    {
+      "req_id": "REQ-UI-0003",
+      "parent_req_id": "REQ-SYS-0002",
+      "children_req_ids": [],
+      "is_leaf": true,
+      "qname": "TaskApp::taskAppReqs::functionalReqs::reminderBannerUi",
+      "def_qname": null,
+      "title": "reminderBannerUi",
+      "description": "Users see delivery status banners when due-date reminders are scheduled.",
+      "review_status": "inferred",
+      "inferred_source": "src/web_client.tsx",
+      "constraints": [],
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 200,
+        "column": 13,
+        "end_line": 204,
+        "end_column": 14
+      },
+      "satisfied_by": [],
+      "allocated_functions": [
+        "FUNC-UI-0003"
+      ],
+      "model_verifications": [],
+      "model_check_status": "not_applicable",
+      "impl_links": [
+        {
+          "func_id": "FUNC-UI-0003",
+          "file": "src/web_client.tsx",
+          "line": 24,
+          "symbol": "renderReminderBanner",
+          "snippet": "export function renderReminderBanner(queuedCount: number): string | null {\n  if (queuedCount <= 0) {\n    return null\n  }\n  return `${queuedCount} reminder(s) scheduled`\n}",
+          "snippet_truncated": false
+        }
+      ],
+      "test_case_ids": [
+        "tests/web_client.test.tsx::renders reminder delivery banner"
+      ],
+      "warning_reasons": [],
+      "overall_status": "pass",
+      "attachments": [
+        {
+          "path": ".spurolabe/attachments/shared/reminder-policy.md",
+          "name": "reminder-policy.md",
+          "label": "Shared Reminder Delivery Policy",
+          "kind": "markdown",
+          "media_type": "text/markdown",
+          "size_bytes": 767,
+          "exists": true
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "func_id": "FUNC-API-0001",
+      "qname": "TaskApp::TaskApiDef::handleTaskCrud",
+      "title": "handleTaskCrud",
+      "description": "Handle task creation, retrieval, status updates, and deletion requests.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::taskApi",
+      "allocated_req_ids": [
+        "REQ-API-0001",
+        "REQ-API-0002"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-API-0001",
+          "file": "src/task_api.py",
+          "line": 11,
+          "symbol": "handle_task_crud",
+          "snippet": "def handle_task_crud(\n    title: str,\n    due_date: str | None = None,\n    status: str = \"open\",\n) -> dict[str, str | None]:\n    \"\"\"Create or normalize a validated task payload for API responses.\"\"\"\n    cleaned = title.strip()\n    if not cleaned or len(cleaned) > MAX_TITLE_LENGTH:\n        raise ValueError(\"Invalid task title length.\")\n    if due_date is not None:\n        validate_due_date(due_date)\n    return {\"title\": cleaned, \"due_date\": due_date, \"status\": status}",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 129,
+        "column": 9,
+        "end_line": 131,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-API-0002",
+      "qname": "TaskApp::TaskApiDef::validateDueDate",
+      "title": "validateDueDate",
+      "description": "Parse and validate ISO 8601 task due dates and scheduling bounds.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::taskApi",
+      "allocated_req_ids": [
+        "REQ-API-0003"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-API-0002",
+          "file": "src/task_api.py",
+          "line": 26,
+          "symbol": "validate_due_date",
+          "snippet": "def validate_due_date(raw_due_date: str) -> date:\n    \"\"\"Parse and validate an ISO 8601 due date string.\"\"\"\n    return date.fromisoformat(raw_due_date)",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "warn",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 132,
+        "column": 9,
+        "end_line": 134,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-API-0003",
+      "qname": "TaskApp::TaskApiDef::dispatchDueReminder",
+      "title": "dispatchDueReminder",
+      "description": "Enqueue reminder events for tasks approaching their due date.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::taskApi",
+      "allocated_req_ids": [],
+      "impl_links": [
+        {
+          "func_id": "FUNC-API-0003",
+          "file": "src/task_api.py",
+          "line": 32,
+          "symbol": "dispatch_due_reminder",
+          "snippet": "def dispatch_due_reminder(task: dict[str, str | None]) -> dict[str, str] | None:\n    \"\"\"Build an asynchronous reminder event payload when a task has a due date.\"\"\"\n    due_date = task.get(\"due_date\")\n    title = task.get(\"title\")\n    if not due_date or not title:\n        return None\n    return {\n        \"title\": title,\n        \"due_date\": due_date,\n        \"channel\": \"email\",\n    }",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 135,
+        "column": 9,
+        "end_line": 137,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-STR-0001",
+      "qname": "TaskApp::TaskStoreDef::persistTasks",
+      "title": "persistTasks",
+      "description": "Save and load active task records reliably across requests.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::taskStore",
+      "allocated_req_ids": [
+        "REQ-STR-0001"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-STR-0001",
+          "file": "src/task_store.py",
+          "line": 14,
+          "symbol": "persist_task",
+          "snippet": "    def persist_task(self, item: dict[str, str | None]) -> list[dict[str, str | None]]:\n        \"\"\"Append an active task record and return a shallow copy of stored items.\"\"\"\n        self._items.append(dict(item))\n        return list(self._items)",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 144,
+        "column": 9,
+        "end_line": 146,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-STR-0002",
+      "qname": "TaskApp::TaskStoreDef::archiveCompletedTasks",
+      "title": "archiveCompletedTasks",
+      "description": "Move completed tasks into archive storage for auditability.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::taskStore",
+      "allocated_req_ids": [
+        "REQ-STR-0002"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-STR-0002",
+          "file": "src/task_store.py",
+          "line": 20,
+          "symbol": "archive_completed_tasks",
+          "snippet": "    def archive_completed_tasks(self) -> list[dict[str, str | None]]:\n        \"\"\"Move completed tasks out of the active store into the archive list.\"\"\"\n        remaining: list[dict[str, str | None]] = []\n        for item in self._items:\n            if item.get(\"status\") == \"completed\":\n                archived_copy = dict(item)\n                archived_copy[\"status\"] = \"archived\"\n                self._archived.append(archived_copy)\n            else:\n                remaining.append(item)\n        self._items = remaining\n        return list(self._archived)",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "unlinked",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 147,
+        "column": 9,
+        "end_line": 149,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-SYS-0001",
+      "qname": "TaskApp::taskApp",
+      "title": "taskApp",
+      "description": "Root task management showcase application instance.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "part",
+      "owner_component_id": null,
+      "allocated_req_ids": [],
+      "impl_links": [],
+      "overall_status": "none",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 174,
+        "column": 5,
+        "end_line": 176,
+        "end_column": 6
+      }
+    },
+    {
+      "func_id": "FUNC-UI-0001",
+      "qname": "TaskApp::WebClientDef::renderTaskBoard",
+      "title": "renderTaskBoard",
+      "description": "Render the task board columns, status badges, and creation controls.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::webClient",
+      "allocated_req_ids": [
+        "REQ-UI-0001"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-UI-0001",
+          "file": "src/web_client.tsx",
+          "line": 11,
+          "symbol": "renderTaskBoard",
+          "snippet": "export function renderTaskBoard(tasks: TaskItem[]): string[] {\n  return tasks.map((task) => {\n    const suffix = task.dueDate ? ` (${task.dueDate})` : ''\n    return `[${task.status}] ${task.title}${suffix}`\n  })\n}",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 109,
+        "column": 9,
+        "end_line": 111,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-UI-0002",
+      "qname": "TaskApp::WebClientDef::filterByDueDate",
+      "title": "filterByDueDate",
+      "description": "Filter visible tasks by due date criteria.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::webClient",
+      "allocated_req_ids": [
+        "REQ-UI-0002"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-UI-0002",
+          "file": "src/web_client.tsx",
+          "line": 19,
+          "symbol": "filterByDueDate",
+          "snippet": "export function filterByDueDate(tasks: TaskItem[], targetDueDate: string): TaskItem[] {\n  return tasks.filter((task) => task.dueDate === targetDueDate)\n}",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "unlinked",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 112,
+        "column": 9,
+        "end_line": 114,
+        "end_column": 10
+      }
+    },
+    {
+      "func_id": "FUNC-UI-0003",
+      "qname": "TaskApp::WebClientDef::renderReminderBanner",
+      "title": "renderReminderBanner",
+      "description": "Display reminder delivery status banners in the task board header.",
+      "review_status": "inferred",
+      "inferred_source": "src/web_client.tsx",
+      "kind": "perform action",
+      "owner_component_id": "TaskApp::taskApp::webClient",
+      "allocated_req_ids": [
+        "REQ-UI-0003"
+      ],
+      "impl_links": [
+        {
+          "func_id": "FUNC-UI-0003",
+          "file": "src/web_client.tsx",
+          "line": 24,
+          "symbol": "renderReminderBanner",
+          "snippet": "export function renderReminderBanner(queuedCount: number): string | null {\n  if (queuedCount <= 0) {\n    return null\n  }\n  return `${queuedCount} reminder(s) scheduled`\n}",
+          "snippet_truncated": false
+        }
+      ],
+      "overall_status": "pass",
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 115,
+        "column": 9,
+        "end_line": 117,
+        "end_column": 10
+      }
+    }
+  ],
+  "actors": [],
+  "use_cases": [],
+  "test_cases": [
+    {
+      "test_id": "tests/test_task_api.py::test_due_date_validation",
+      "req_ids": [
+        "REQ-API-0003"
+      ],
+      "file": "tests/test_task_api.py",
+      "line": 27,
+      "symbol": "test_due_date_validation",
+      "snippet": "def test_due_date_validation(case: str) -> None:\n    \"\"\"Verify ISO 8601 due date parsing while timezone-strict mode remains pending.\"\"\"\n    if case == \"timezone_strict\":\n        pytest.skip(\"Strict timezone offset validation pending\")\n    parsed = validate_due_date(\"2026-12-31\")\n    assert parsed.isoformat() == \"2026-12-31\"\n    event = dispatch_due_reminder({\"title\": \"Release\", \"due_date\": \"2026-12-31\"})\n    assert event is not None",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests.test_task_api::test_due_date_validation[iso_date]",
+          "status": "pass",
+          "duration_ms": 5.0,
+          "message": null
+        },
+        {
+          "name": "tests.test_task_api::test_due_date_validation[timezone_strict]",
+          "status": "skip",
+          "duration_ms": 1.0,
+          "message": "Strict timezone offset validation pending"
+        }
+      ]
+    },
+    {
+      "test_id": "tests/test_task_api.py::test_task_crud",
+      "req_ids": [
+        "REQ-API-0001"
+      ],
+      "file": "tests/test_task_api.py",
+      "line": 12,
+      "symbol": "test_task_crud",
+      "snippet": "def test_task_crud(title: str) -> None:\n    \"\"\"Verify task creation returns normalized task fields.\"\"\"\n    created = handle_task_crud(title)\n    assert created[\"title\"] == title\n    assert created[\"status\"] == \"open\"",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests.test_task_api::test_task_crud[Buy milk]",
+          "status": "pass",
+          "duration_ms": 5.0,
+          "message": null
+        },
+        {
+          "name": "tests.test_task_api::test_task_crud[Write specs]",
+          "status": "pass",
+          "duration_ms": 4.0,
+          "message": null
+        }
+      ]
+    },
+    {
+      "test_id": "tests/test_task_api.py::test_title_length_limit",
+      "req_ids": [
+        "REQ-API-0002"
+      ],
+      "file": "tests/test_task_api.py",
+      "line": 20,
+      "symbol": "test_title_length_limit",
+      "snippet": "def test_title_length_limit() -> None:\n    \"\"\"Verify configured title limit matches the system requirement bound.\"\"\"\n    assert MAX_TITLE_LENGTH <= 120",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests.test_task_api::test_title_length_limit",
+          "status": "pass",
+          "duration_ms": 3.0,
+          "message": null
+        }
+      ]
+    },
+    {
+      "test_id": "tests/test_task_store.py::test_archive_completed_tasks",
+      "req_ids": [
+        "REQ-STR-0002"
+      ],
+      "file": "tests/test_task_store.py",
+      "line": 17,
+      "symbol": "test_archive_completed_tasks",
+      "snippet": "def test_archive_completed_tasks() -> None:\n    \"\"\"Verify completed tasks move into archive storage.\"\"\"\n    store = InMemoryTaskStore()\n    store.persist_task({\"title\": \"Draft ADR\", \"due_date\": None, \"status\": \"completed\"})\n    archived = store.archive_completed_tasks()\n    assert len(archived) == 1\n    assert archived[0][\"status\"] == \"archived\"",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests.test_task_store::test_archive_completed_tasks",
+          "status": "pass",
+          "duration_ms": 5.0,
+          "message": null
+        }
+      ]
+    },
+    {
+      "test_id": "tests/test_task_store.py::test_persist_tasks",
+      "req_ids": [
+        "REQ-STR-0001"
+      ],
+      "file": "tests/test_task_store.py",
+      "line": 9,
+      "symbol": "test_persist_tasks",
+      "snippet": "def test_persist_tasks() -> None:\n    \"\"\"Verify active tasks remain retrievable after persistence.\"\"\"\n    store = InMemoryTaskStore()\n    saved = store.persist_task({\"title\": \"Ship v0.1.0\", \"due_date\": None, \"status\": \"open\"})\n    assert len(saved) == 1",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests.test_task_store::test_persist_tasks",
+          "status": "pass",
+          "duration_ms": 6.0,
+          "message": null
+        }
+      ]
+    },
+    {
+      "test_id": "tests/web_client.test.tsx::renders reminder delivery banner",
+      "req_ids": [
+        "REQ-UI-0003"
+      ],
+      "file": "tests/web_client.test.tsx",
+      "line": 15,
+      "symbol": "renders reminder delivery banner",
+      "snippet": "  it('renders reminder delivery banner', () => {\n    expect(renderReminderBanner(2)).toBe('2 reminder(s) scheduled')\n    expect(renderReminderBanner(0)).toBeNull()\n  })",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests/web_client.test.tsx::WebClient > renders reminder delivery banner",
+          "status": "pass",
+          "duration_ms": 8.0,
+          "message": null
+        }
+      ]
+    },
+    {
+      "test_id": "tests/web_client.test.tsx::renders task board with status badges",
+      "req_ids": [
+        "REQ-UI-0001"
+      ],
+      "file": "tests/web_client.test.tsx",
+      "line": 7,
+      "symbol": "renders task board with status badges",
+      "snippet": "  it('renders task board with status badges', () => {\n    const labels = renderTaskBoard([\n      { id: '1', title: 'Review IR', status: 'open', dueDate: '2026-12-31' },\n    ])\n    expect(labels).toEqual(['[open] Review IR (2026-12-31)'])\n  })",
+      "snippet_truncated": false,
+      "execution_status": "executed",
+      "results": [
+        {
+          "name": "tests/web_client.test.tsx::WebClient > renders task board with status badges",
+          "status": "pass",
+          "duration_ms": 10.0,
+          "message": null
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "nodes": [
+      {
+        "id": "TaskApp::taskApp",
+        "qname": "TaskApp::taskApp",
+        "name": "taskApp",
+        "description": "Root task management showcase application instance.",
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "TaskApp::TaskSystemDef",
+        "func_id": "FUNC-SYS-0001",
+        "owned_func_ids": [
+          "FUNC-SYS-0001"
+        ],
+        "parent_id": null,
+        "children_ids": [
+          "TaskApp::taskApp::webClient",
+          "TaskApp::taskApp::taskApi",
+          "TaskApp::taskApp::taskStore"
+        ],
+        "ports": [],
+        "allocated_req_ids": [],
+        "status": "none",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 174,
+          "column": 5,
+          "end_line": 176,
+          "end_column": 6
+        }
+      },
+      {
+        "id": "TaskApp::taskApp::webClient",
+        "qname": "TaskApp::TaskSystemDef::webClient",
+        "name": "webClient",
+        "description": "TypeScript React UI for browsing the task board, filtering due dates, and displaying reminder banners.",
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "TaskApp::WebClientDef",
+        "func_id": null,
+        "owned_func_ids": [
+          "FUNC-UI-0001",
+          "FUNC-UI-0002",
+          "FUNC-UI-0003"
+        ],
+        "parent_id": "TaskApp::taskApp",
+        "children_ids": [],
+        "ports": [
+          {
+            "id": "TaskApp::taskApp::webClient.apiOut",
+            "qname": "TaskApp::WebClientDef::apiOut",
+            "name": "apiOut",
+            "direction": "inout",
+            "type_qname": "TaskApp::ApiPort::'~ApiPort'",
+            "location": {
+              "file": ".spurolabe/model/system.sysml",
+              "line": 107,
+              "column": 9,
+              "end_line": 107,
+              "end_column": 32
+            }
+          }
+        ],
+        "allocated_req_ids": [
+          "REQ-UI-0001",
+          "REQ-UI-0002",
+          "REQ-UI-0003"
+        ],
+        "status": "unlinked",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 164,
+          "column": 9,
+          "end_line": 164,
+          "end_column": 39
+        }
+      },
+      {
+        "id": "TaskApp::taskApp::taskApi",
+        "qname": "TaskApp::TaskSystemDef::taskApi",
+        "name": "taskApi",
+        "description": "Python API layer handling task CRUD, due-date validation, and asynchronous reminder dispatch.",
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "TaskApp::TaskApiDef",
+        "func_id": null,
+        "owned_func_ids": [
+          "FUNC-API-0001",
+          "FUNC-API-0002",
+          "FUNC-API-0003"
+        ],
+        "parent_id": "TaskApp::taskApp",
+        "children_ids": [],
+        "ports": [
+          {
+            "id": "TaskApp::taskApp::taskApi.apiIn",
+            "qname": "TaskApp::TaskApiDef::apiIn",
+            "name": "apiIn",
+            "direction": "inout",
+            "type_qname": "TaskApp::ApiPort",
+            "location": {
+              "file": ".spurolabe/model/system.sysml",
+              "line": 123,
+              "column": 9,
+              "end_line": 123,
+              "end_column": 30
+            }
+          },
+          {
+            "id": "TaskApp::taskApp::taskApi.storeOut",
+            "qname": "TaskApp::TaskApiDef::storeOut",
+            "name": "storeOut",
+            "direction": "inout",
+            "type_qname": "TaskApp::StorePort::'~StorePort'",
+            "location": {
+              "file": ".spurolabe/model/system.sysml",
+              "line": 124,
+              "column": 9,
+              "end_line": 124,
+              "end_column": 36
+            }
+          },
+          {
+            "id": "TaskApp::taskApp::taskApi.notifyOut",
+            "qname": "TaskApp::TaskApiDef::notifyOut",
+            "name": "notifyOut",
+            "direction": "out",
+            "type_qname": "TaskApp::NotifyPort::'~NotifyPort'",
+            "location": {
+              "file": ".spurolabe/model/system.sysml",
+              "line": 125,
+              "column": 9,
+              "end_line": 125,
+              "end_column": 38
+            }
+          }
+        ],
+        "allocated_req_ids": [
+          "REQ-API-0001",
+          "REQ-API-0002",
+          "REQ-API-0003"
+        ],
+        "status": "warn",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 165,
+          "column": 9,
+          "end_line": 165,
+          "end_column": 35
+        }
+      },
+      {
+        "id": "TaskApp::taskApp::taskStore",
+        "qname": "TaskApp::TaskSystemDef::taskStore",
+        "name": "taskStore",
+        "description": "Python storage layer persisting active tasks and archiving completed records.",
+        "review_status": "confirmed",
+        "inferred_source": null,
+        "kind": "part",
+        "def_qname": "TaskApp::TaskStoreDef",
+        "func_id": null,
+        "owned_func_ids": [
+          "FUNC-STR-0001",
+          "FUNC-STR-0002"
+        ],
+        "parent_id": "TaskApp::taskApp",
+        "children_ids": [],
+        "ports": [
+          {
+            "id": "TaskApp::taskApp::taskStore.storeIn",
+            "qname": "TaskApp::TaskStoreDef::storeIn",
+            "name": "storeIn",
+            "direction": "inout",
+            "type_qname": "TaskApp::StorePort",
+            "location": {
+              "file": ".spurolabe/model/system.sysml",
+              "line": 142,
+              "column": 9,
+              "end_line": 142,
+              "end_column": 34
+            }
+          }
+        ],
+        "allocated_req_ids": [
+          "REQ-STR-0001",
+          "REQ-STR-0002"
+        ],
+        "status": "pass",
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 166,
+          "column": 9,
+          "end_line": 166,
+          "end_column": 39
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "conn_0",
+        "from_node_id": "TaskApp::taskApp::webClient",
+        "from_port_id": "TaskApp::taskApp::webClient.apiOut",
+        "to_node_id": "TaskApp::taskApp::taskApi",
+        "to_port_id": "TaskApp::taskApp::taskApi.apiIn",
+        "label": null,
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 169,
+          "column": 9,
+          "end_line": 169,
+          "end_column": 51
+        }
+      },
+      {
+        "id": "conn_1",
+        "from_node_id": "TaskApp::taskApp::taskApi",
+        "from_port_id": "TaskApp::taskApp::taskApi.storeOut",
+        "to_node_id": "TaskApp::taskApp::taskStore",
+        "to_port_id": "TaskApp::taskApp::taskStore.storeIn",
+        "label": null,
+        "location": {
+          "file": ".spurolabe/model/system.sysml",
+          "line": 170,
+          "column": 9,
+          "end_line": 170,
+          "end_column": 55
+        }
+      }
+    ],
+    "mermaid": null
+  },
+  "behaviors": [
+    {
+      "id": "TaskApp::TaskLifecycle",
+      "qname": "TaskApp::TaskLifecycle",
+      "kind": "state def",
+      "func_id": null,
+      "owner_component_id": "TaskApp::taskApp::taskApi",
+      "states": [
+        {
+          "id": "TaskApp::TaskLifecycle::draft",
+          "qname": "TaskApp::TaskLifecycle::draft",
+          "name": "draft",
+          "func_id": null,
+          "is_initial": true,
+          "parent_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 33,
+            "column": 9,
+            "end_line": 33,
+            "end_column": 21
+          }
+        },
+        {
+          "id": "TaskApp::TaskLifecycle::open",
+          "qname": "TaskApp::TaskLifecycle::open",
+          "name": "open",
+          "func_id": null,
+          "is_initial": false,
+          "parent_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 34,
+            "column": 9,
+            "end_line": 34,
+            "end_column": 20
+          }
+        },
+        {
+          "id": "TaskApp::TaskLifecycle::in_progress",
+          "qname": "TaskApp::TaskLifecycle::in_progress",
+          "name": "in_progress",
+          "func_id": null,
+          "is_initial": false,
+          "parent_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 35,
+            "column": 9,
+            "end_line": 35,
+            "end_column": 27
+          }
+        },
+        {
+          "id": "TaskApp::TaskLifecycle::completed",
+          "qname": "TaskApp::TaskLifecycle::completed",
+          "name": "completed",
+          "func_id": null,
+          "is_initial": false,
+          "parent_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 36,
+            "column": 9,
+            "end_line": 36,
+            "end_column": 25
+          }
+        },
+        {
+          "id": "TaskApp::TaskLifecycle::archived",
+          "qname": "TaskApp::TaskLifecycle::archived",
+          "name": "archived",
+          "func_id": null,
+          "is_initial": false,
+          "parent_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 37,
+            "column": 9,
+            "end_line": 37,
+            "end_column": 24
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tr_0",
+          "name": "draft_to_open",
+          "from_state_id": "TaskApp::TaskLifecycle::draft",
+          "to_state_id": "TaskApp::TaskLifecycle::open",
+          "trigger": "PublishTask",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 39,
+            "column": 9,
+            "end_line": 42,
+            "end_column": 23
+          }
+        },
+        {
+          "id": "tr_1",
+          "name": "open_to_in_progress",
+          "from_state_id": "TaskApp::TaskLifecycle::open",
+          "to_state_id": "TaskApp::TaskLifecycle::in_progress",
+          "trigger": "StartTask",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 43,
+            "column": 9,
+            "end_line": 46,
+            "end_column": 30
+          }
+        },
+        {
+          "id": "tr_2",
+          "name": "in_progress_to_completed",
+          "from_state_id": "TaskApp::TaskLifecycle::in_progress",
+          "to_state_id": "TaskApp::TaskLifecycle::completed",
+          "trigger": "CompleteTask",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 47,
+            "column": 9,
+            "end_line": 50,
+            "end_column": 28
+          }
+        },
+        {
+          "id": "tr_3",
+          "name": "completed_to_open",
+          "from_state_id": "TaskApp::TaskLifecycle::completed",
+          "to_state_id": "TaskApp::TaskLifecycle::open",
+          "trigger": "ReopenTask",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 51,
+            "column": 9,
+            "end_line": 54,
+            "end_column": 23
+          }
+        },
+        {
+          "id": "tr_4",
+          "name": "completed_to_archived",
+          "from_state_id": "TaskApp::TaskLifecycle::completed",
+          "to_state_id": "TaskApp::TaskLifecycle::archived",
+          "trigger": "ArchiveTask",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 55,
+            "column": 9,
+            "end_line": 58,
+            "end_column": 27
+          }
+        }
+      ],
+      "mermaid": null
+    }
+  ],
+  "activities": [
+    {
+      "id": "TaskApp::CompleteAndArchiveTaskFlow",
+      "qname": "TaskApp::CompleteAndArchiveTaskFlow",
+      "name": "CompleteAndArchiveTaskFlow",
+      "description": "Workflow for filtering due tasks, updating completion state, and archiving closed records.",
+      "review_status": "inferred",
+      "inferred_source": "src/task_store.py",
+      "owner_component_id": null,
+      "nodes": [
+        {
+          "id": "TaskApp::CompleteAndArchiveTaskFlow::__start__",
+          "qname": "TaskApp::CompleteAndArchiveTaskFlow::__start__",
+          "name": "start",
+          "node_kind": "start",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 96,
+            "column": 9,
+            "end_line": 96,
+            "end_column": 60
+          }
+        },
+        {
+          "id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-UI-0002",
+          "qname": "TaskApp::WebClientDef::filterByDueDate",
+          "name": "filterByDueDate",
+          "node_kind": "action",
+          "func_id": "FUNC-UI-0002",
+          "owner_component_id": "TaskApp::taskApp::webClient",
+          "allocated_req_ids": [
+            "REQ-UI-0002"
+          ],
+          "status": "unlinked",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 112,
+            "column": 9,
+            "end_line": 114,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-API-0001",
+          "qname": "TaskApp::TaskApiDef::handleTaskCrud",
+          "name": "handleTaskCrud",
+          "node_kind": "action",
+          "func_id": "FUNC-API-0001",
+          "owner_component_id": "TaskApp::taskApp::taskApi",
+          "allocated_req_ids": [
+            "REQ-API-0001",
+            "REQ-API-0002"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 129,
+            "column": 9,
+            "end_line": 131,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-STR-0002",
+          "qname": "TaskApp::TaskStoreDef::archiveCompletedTasks",
+          "name": "archiveCompletedTasks",
+          "node_kind": "action",
+          "func_id": "FUNC-STR-0002",
+          "owner_component_id": "TaskApp::taskApp::taskStore",
+          "allocated_req_ids": [
+            "REQ-STR-0002"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 147,
+            "column": 9,
+            "end_line": 149,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CompleteAndArchiveTaskFlow::__end__",
+          "qname": "TaskApp::CompleteAndArchiveTaskFlow::__end__",
+          "name": "done",
+          "node_kind": "end",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 99,
+            "column": 9,
+            "end_line": 99,
+            "end_column": 65
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge_0",
+          "from_node_id": "TaskApp::CompleteAndArchiveTaskFlow::__start__",
+          "to_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-UI-0002",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 96,
+            "column": 9,
+            "end_line": 96,
+            "end_column": 60
+          }
+        },
+        {
+          "id": "edge_1",
+          "from_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-UI-0002",
+          "to_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-API-0001",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 97,
+            "column": 9,
+            "end_line": 97,
+            "end_column": 85
+          }
+        },
+        {
+          "id": "edge_2",
+          "from_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-API-0001",
+          "to_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-STR-0002",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 98,
+            "column": 9,
+            "end_line": 98,
+            "end_column": 91
+          }
+        },
+        {
+          "id": "edge_3",
+          "from_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-STR-0002",
+          "to_node_id": "TaskApp::CompleteAndArchiveTaskFlow::__end__",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 99,
+            "column": 9,
+            "end_line": 99,
+            "end_column": 65
+          }
+        },
+        {
+          "id": "edge_4",
+          "from_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-API-0001",
+          "to_node_id": "TaskApp::CompleteAndArchiveTaskFlow::func::FUNC-STR-0002",
+          "edge_kind": "flow",
+          "guard": null,
+          "item_label": "StoreQuery",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 101,
+            "column": 9,
+            "end_line": 101,
+            "end_column": 107
+          }
+        }
+      ],
+      "mermaid": null,
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 93,
+        "column": 5,
+        "end_line": 102,
+        "end_column": 6
+      }
+    },
+    {
+      "id": "TaskApp::CreateAndNotifyTaskFlow",
+      "qname": "TaskApp::CreateAndNotifyTaskFlow",
+      "name": "CreateAndNotifyTaskFlow",
+      "description": "End-to-end flow for creating a task, validating optional due dates, persisting records, and dispatching reminders.",
+      "review_status": "confirmed",
+      "inferred_source": null,
+      "owner_component_id": null,
+      "nodes": [
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__checkDueDate",
+          "qname": "TaskApp::CreateAndNotifyTaskFlow::checkDueDate",
+          "name": "checkDueDate",
+          "node_kind": "decision",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 69,
+            "column": 9,
+            "end_line": 69,
+            "end_column": 29
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__readyToPersist",
+          "qname": "TaskApp::CreateAndNotifyTaskFlow::readyToPersist",
+          "name": "readyToPersist",
+          "node_kind": "merge",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 73,
+            "column": 9,
+            "end_line": 73,
+            "end_column": 30
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__parallelPersistAndNotify",
+          "qname": "TaskApp::CreateAndNotifyTaskFlow::parallelPersistAndNotify",
+          "name": "parallelPersistAndNotify",
+          "node_kind": "fork",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 77,
+            "column": 9,
+            "end_line": 77,
+            "end_column": 39
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__persistAndNotifyJoined",
+          "qname": "TaskApp::CreateAndNotifyTaskFlow::persistAndNotifyJoined",
+          "name": "persistAndNotifyJoined",
+          "node_kind": "join",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 84,
+            "column": 9,
+            "end_line": 84,
+            "end_column": 37
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::__start__",
+          "qname": "TaskApp::CreateAndNotifyTaskFlow::__start__",
+          "name": "start",
+          "node_kind": "start",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 65,
+            "column": 9,
+            "end_line": 65,
+            "end_column": 60
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-UI-0001",
+          "qname": "TaskApp::WebClientDef::renderTaskBoard",
+          "name": "renderTaskBoard",
+          "node_kind": "action",
+          "func_id": "FUNC-UI-0001",
+          "owner_component_id": "TaskApp::taskApp::webClient",
+          "allocated_req_ids": [
+            "REQ-UI-0001"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 109,
+            "column": 9,
+            "end_line": 111,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0001",
+          "qname": "TaskApp::TaskApiDef::handleTaskCrud",
+          "name": "handleTaskCrud",
+          "node_kind": "action",
+          "func_id": "FUNC-API-0001",
+          "owner_component_id": "TaskApp::taskApp::taskApi",
+          "allocated_req_ids": [
+            "REQ-API-0001",
+            "REQ-API-0002"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 129,
+            "column": 9,
+            "end_line": 131,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0002",
+          "qname": "TaskApp::TaskApiDef::validateDueDate",
+          "name": "validateDueDate",
+          "node_kind": "action",
+          "func_id": "FUNC-API-0002",
+          "owner_component_id": "TaskApp::taskApp::taskApi",
+          "allocated_req_ids": [
+            "REQ-API-0003"
+          ],
+          "status": "warn",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 132,
+            "column": 9,
+            "end_line": 134,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-STR-0001",
+          "qname": "TaskApp::TaskStoreDef::persistTasks",
+          "name": "persistTasks",
+          "node_kind": "action",
+          "func_id": "FUNC-STR-0001",
+          "owner_component_id": "TaskApp::taskApp::taskStore",
+          "allocated_req_ids": [
+            "REQ-STR-0001"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 144,
+            "column": 9,
+            "end_line": 146,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0003",
+          "qname": "TaskApp::TaskApiDef::dispatchDueReminder",
+          "name": "dispatchDueReminder",
+          "node_kind": "action",
+          "func_id": "FUNC-API-0003",
+          "owner_component_id": "TaskApp::taskApp::taskApi",
+          "allocated_req_ids": [
+            "REQ-NTF-0001"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 135,
+            "column": 9,
+            "end_line": 137,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-NTF-0001",
+          "qname": "TaskApp::NotifierDef::sendDueDateAlert",
+          "name": "sendDueDateAlert",
+          "node_kind": "action",
+          "func_id": "FUNC-NTF-0001",
+          "owner_component_id": "TaskApp::taskApp::notifier",
+          "allocated_req_ids": [
+            "REQ-NTF-0001"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 156,
+            "column": 9,
+            "end_line": 158,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-UI-0003",
+          "qname": "TaskApp::WebClientDef::renderReminderBanner",
+          "name": "renderReminderBanner",
+          "node_kind": "action",
+          "func_id": "FUNC-UI-0003",
+          "owner_component_id": "TaskApp::taskApp::webClient",
+          "allocated_req_ids": [
+            "REQ-UI-0003"
+          ],
+          "status": "pass",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 115,
+            "column": 9,
+            "end_line": 117,
+            "end_column": 10
+          }
+        },
+        {
+          "id": "TaskApp::CreateAndNotifyTaskFlow::__end__",
+          "qname": "TaskApp::CreateAndNotifyTaskFlow::__end__",
+          "name": "done",
+          "node_kind": "end",
+          "func_id": null,
+          "owner_component_id": null,
+          "allocated_req_ids": [],
+          "status": "none",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 87,
+            "column": 9,
+            "end_line": 87,
+            "end_column": 48
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "edge_0",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::__start__",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-UI-0001",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 65,
+            "column": 9,
+            "end_line": 65,
+            "end_column": 60
+          }
+        },
+        {
+          "id": "edge_1",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-UI-0001",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0001",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 66,
+            "column": 9,
+            "end_line": 66,
+            "end_column": 85
+          }
+        },
+        {
+          "id": "edge_2",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0001",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__checkDueDate",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 67,
+            "column": 9,
+            "end_line": 67,
+            "end_column": 64
+          }
+        },
+        {
+          "id": "edge_3",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__checkDueDate",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0002",
+          "edge_kind": "control",
+          "guard": "hasDueDate",
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 70,
+            "column": 13,
+            "end_line": 70,
+            "end_column": 64
+          }
+        },
+        {
+          "id": "edge_4",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__checkDueDate",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__readyToPersist",
+          "edge_kind": "control",
+          "guard": "else",
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 71,
+            "column": 13,
+            "end_line": 71,
+            "end_column": 33
+          }
+        },
+        {
+          "id": "edge_5",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0002",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__readyToPersist",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 74,
+            "column": 9,
+            "end_line": 74,
+            "end_column": 67
+          }
+        },
+        {
+          "id": "edge_6",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__readyToPersist",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__parallelPersistAndNotify",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 75,
+            "column": 9,
+            "end_line": 75,
+            "end_column": 60
+          }
+        },
+        {
+          "id": "edge_7",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__parallelPersistAndNotify",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-STR-0001",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 78,
+            "column": 13,
+            "end_line": 78,
+            "end_column": 49
+          }
+        },
+        {
+          "id": "edge_8",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__parallelPersistAndNotify",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0003",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 79,
+            "column": 13,
+            "end_line": 79,
+            "end_column": 54
+          }
+        },
+        {
+          "id": "edge_9",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0003",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-NTF-0001",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 81,
+            "column": 9,
+            "end_line": 81,
+            "end_column": 90
+          }
+        },
+        {
+          "id": "edge_10",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-NTF-0001",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-UI-0003",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 82,
+            "column": 9,
+            "end_line": 82,
+            "end_column": 93
+          }
+        },
+        {
+          "id": "edge_11",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-STR-0001",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__persistAndNotifyJoined",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 85,
+            "column": 9,
+            "end_line": 85,
+            "end_column": 74
+          }
+        },
+        {
+          "id": "edge_12",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-UI-0003",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__persistAndNotifyJoined",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 86,
+            "column": 9,
+            "end_line": 86,
+            "end_column": 82
+          }
+        },
+        {
+          "id": "edge_13",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::ctrl::TaskApp__CreateAndNotifyTaskFlow__persistAndNotifyJoined",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::__end__",
+          "edge_kind": "control",
+          "guard": null,
+          "item_label": null,
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 87,
+            "column": 9,
+            "end_line": 87,
+            "end_column": 48
+          }
+        },
+        {
+          "id": "edge_14",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0001",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-STR-0001",
+          "edge_kind": "flow",
+          "guard": null,
+          "item_label": "TaskPayload",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 89,
+            "column": 9,
+            "end_line": 89,
+            "end_column": 99
+          }
+        },
+        {
+          "id": "edge_15",
+          "from_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-API-0003",
+          "to_node_id": "TaskApp::CreateAndNotifyTaskFlow::func::FUNC-NTF-0001",
+          "edge_kind": "flow",
+          "guard": null,
+          "item_label": "ReminderEvent",
+          "location": {
+            "file": ".spurolabe/model/system.sysml",
+            "line": 90,
+            "column": 9,
+            "end_line": 90,
+            "end_column": 109
+          }
+        }
+      ],
+      "mermaid": null,
+      "location": {
+        "file": ".spurolabe/model/system.sysml",
+        "line": 61,
+        "column": 5,
+        "end_line": 91,
+        "end_column": 6
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "adr_id": "ADR-0001",
+      "title": "Use SQLite for local task persistence and archival",
+      "status": "accepted",
+      "date": "2026-12-01",
+      "superseded_by": null,
+      "linked_req_ids": [
+        "REQ-STR-0001",
+        "REQ-STR-0002"
+      ],
+      "linked_func_ids": [
+        "FUNC-STR-0001",
+        "FUNC-STR-0002"
+      ],
+      "linked_uc_ids": [],
+      "context": "The showcase TaskApp needs durable storage for active tasks and an isolated archive for completed records without requiring an external database server during local evaluation.",
+      "decision": "Use an embedded SQLite database wrapped behind the `TaskStore` repository boundary (`persistTasks` and `archiveCompletedTasks`). In-memory fakes implement the same interface for fast unit tests.",
+      "consequences": "- Zero external infrastructure is required to run examples or CI checks.\n- Moving to PostgreSQL later stays localized inside `TaskStoreDef` without affecting API or UI contracts.",
+      "file": ".spurolabe/docs/decisions/0001-use-sqlite-for-task-store.md",
+      "line": 1
+    },
+    {
+      "adr_id": "ADR-0002",
+      "title": "Dispatch due-date reminders asynchronously",
+      "status": "accepted",
+      "date": "2026-12-10",
+      "superseded_by": null,
+      "linked_req_ids": [
+        "REQ-NTF-0001",
+        "REQ-UI-0003"
+      ],
+      "linked_func_ids": [
+        "FUNC-API-0003",
+        "FUNC-NTF-0001"
+      ],
+      "linked_uc_ids": [],
+      "context": "Synchronous outbound notification calls inside `handleTaskCrud` increased write latency and turned transient delivery outages into failed task creation requests.",
+      "decision": "Split reminder dispatch into an asynchronous boundary via `NotifyPort`. `taskApi.dispatchDueReminder` emits a `ReminderEvent`, and `notifier.sendDueDateAlert` handles delivery independently while `webClient.renderReminderBanner` displays the scheduling status.",
+      "consequences": "- Task creation stays responsive and resilient to temporary notification failures.\n- Introduces an explicit `ReminderEvent` flow edge between `taskApi` and `notifier` that Spurolabe tracks in both the System Overview and Impact views.",
+      "file": ".spurolabe/docs/decisions/0002-async-due-date-reminders.md",
+      "line": 1
+    },
+    {
+      "adr_id": "ADR-0003",
+      "title": "Send email reminders synchronously during task creation",
+      "status": "superseded",
+      "date": "2026-11-20",
+      "superseded_by": "ADR-0002",
+      "linked_req_ids": [
+        "REQ-NTF-0001"
+      ],
+      "linked_func_ids": [
+        "FUNC-API-0001"
+      ],
+      "linked_uc_ids": [],
+      "context": "An initial prototype needed the simplest possible way to notify task owners as soon as a task with a due date was saved.",
+      "decision": "Send reminder emails directly inside the task creation API handler before returning the HTTP response.",
+      "consequences": "- Simple to prototype initially with a single component.\n- Superseded by ADR-0002 because network latency and retries blocked task writes and coupled API availability to email delivery.",
+      "file": ".spurolabe/docs/decisions/0003-synchronous-email-on-create.md",
+      "line": 1
+    }
+  ],
+  "orphan_code_links": [],
+  "diff": null
+}

@@ -1,0 +1,58 @@
+name: Feature Request
+description: Suggest an enhancement to Spurolabe CLI, dashboard, language support, or workflow.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea! If your proposal changes the **ontology, metamodel, linter rules (`M1`–`M4`), or adds new SysML v2 construct support**, please use the **Ontology / SysML v2 Proposal** template instead.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI (init / sync / discover / check / export / dashboard)
+        - OpenSysML / Model Linter (M1–M4)
+        - Code Scanner (@func / @req)
+        - JUnit XML Parser & Matcher
+        - Web Dashboard / HTML Snapshot
+        - Editor Deep Links
+        - Agent Skills
+        - Documentation / Examples
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What pain point or workflow friction are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the behavior, CLI option, UI view, or language support you would like.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (optional)
+      description: Mention any workarounds or alternative designs you considered.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution Interest (optional)
+      options:
+        - label: I would be willing to help test this feature.
+        - label: I would be willing to submit a pull request for this feature.

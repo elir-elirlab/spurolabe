@@ -1,0 +1,11 @@
+{
+  "id": "task-1042",
+  "title": "Prepare v0.1.0 release notes",
+  "status": "open",
+  "due_date": "2026-12-31",
+  "reminder": {
+    "channel": "email",
+    "lead_time_hours": 24,
+    "dispatched": true
+  }
+}

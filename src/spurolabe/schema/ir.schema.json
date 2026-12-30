@@ -1,0 +1,1646 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spurolabe:schema:ir:0.2.0",
+  "title": "Spurolabe Common IR v0.2",
+  "description": "Normalized Intermediate Representation uniting OpenSysML model metadata, V&V verdicts, source code/test @func/@req links, architecture/behavior graphs, and semantic diffs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "workspace_root",
+    "toolchain",
+    "provenance",
+    "summary",
+    "diagnostics",
+    "requirements",
+    "functions",
+    "actors",
+    "use_cases",
+    "test_cases",
+    "architecture",
+    "behaviors",
+    "activities",
+    "decisions",
+    "orphan_code_links",
+    "diff"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workspace_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["opensysml_version", "model_files", "adapter_version"],
+      "properties": {
+        "opensysml_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RepoRelativePath"
+          }
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_valid", "overall_status", "counts", "ci_gate"],
+      "properties": {
+        "model_valid": {
+          "type": "boolean"
+        },
+        "overall_status": {
+          "$ref": "#/$defs/Status"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all_requirements_total",
+            "leaf_requirements_total",
+            "pass",
+            "warn",
+            "fail",
+            "unlinked",
+            "functions_total",
+            "use_cases_total",
+            "test_cases_total",
+            "orphan_code_links",
+            "structural_errors"
+          ],
+          "properties": {
+            "all_requirements_total": { "type": "integer", "minimum": 0 },
+            "leaf_requirements_total": { "type": "integer", "minimum": 0 },
+            "pass": { "type": "integer", "minimum": 0 },
+            "warn": { "type": "integer", "minimum": 0 },
+            "fail": { "type": "integer", "minimum": 0 },
+            "unlinked": { "type": "integer", "minimum": 0 },
+            "functions_total": { "type": "integer", "minimum": 0 },
+            "use_cases_total": { "type": "integer", "minimum": 0 },
+            "test_cases_total": { "type": "integer", "minimum": 0 },
+            "orphan_code_links": { "type": "integer", "minimum": 0 },
+            "structural_errors": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "ci_gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed", "exit_code", "allow_unlinked", "blocking_reasons"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "exit_code": { "type": "integer", "minimum": 0 },
+            "allow_unlinked": { "type": "boolean" },
+            "blocking_reasons": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      }
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FunctionElement"
+      }
+    },
+    "actors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Actor"
+      }
+    },
+    "use_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UseCase"
+      }
+    },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TestCase"
+      }
+    },
+    "architecture": {
+      "$ref": "#/$defs/ArchitectureGraph"
+    },
+    "behaviors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BehaviorMachine"
+      }
+    },
+    "activities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ActivityFlow"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DesignDecision"
+      }
+    },
+    "orphan_code_links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/OrphanCodeLink"
+      }
+    },
+    "diff": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/DiffSection" }
+      ]
+    },
+    "localization": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/LocalizationSection" }
+      ]
+    },
+    "code_attribution": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/CodeAttributionSection" }
+      ]
+    },
+    "workspace_files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/WorkspaceFileEntry"
+      }
+    }
+  },
+  "$defs": {
+    "ReqId": {
+      "type": "string",
+      "pattern": "^REQ-[A-Z][A-Z0-9]{1,7}-\\d{4,}$"
+    },
+    "FuncId": {
+      "type": "string",
+      "pattern": "^FUNC-[A-Z][A-Z0-9]{1,7}-\\d{4,}$"
+    },
+    "UcId": {
+      "type": "string",
+      "pattern": "^UC-[A-Z][A-Z0-9]{1,7}-\\d{4,}$"
+    },
+    "AdrId": {
+      "type": "string",
+      "pattern": "^ADR-\\d{4,}$"
+    },
+    "DecisionStatus": {
+      "type": "string",
+      "enum": ["proposed", "accepted", "deprecated", "superseded"]
+    },
+    "Status": {
+      "type": "string",
+      "enum": ["pass", "warn", "fail", "unlinked"]
+    },
+    "NodeStatus": {
+      "type": "string",
+      "enum": ["pass", "warn", "fail", "unlinked", "none"]
+    },
+    "ModelCheckStatus": {
+      "type": "string",
+      "enum": ["holds", "fails", "unresolved", "not_applicable"]
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": ["confirmed", "inferred"]
+    },
+    "RepoRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\][^\\\\]*$"
+    },
+    "Location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "line"],
+      "properties": {
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": ["integer", "null"], "minimum": 1 },
+        "end_line": { "type": ["integer", "null"], "minimum": 1 },
+        "end_column": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "git_commit",
+        "git_dirty",
+        "git_base_ref",
+        "git_changed_files",
+        "test_report_path",
+        "test_report_timestamp"
+      ],
+      "properties": {
+        "git_commit": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "git_dirty": { "type": ["boolean", "null"] },
+        "git_base_ref": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "git_changed_files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RepoRelativePath" }
+        },
+        "test_report_path": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "test_report_timestamp": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "format": "date-time" }
+          ]
+        }
+      }
+    },
+    "Diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "source", "code", "message", "location"],
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warning", "info"]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "opensysml",
+            "ir_validator",
+            "code_scanner",
+            "test_matcher",
+            "decision_scanner",
+            "attachment_scanner",
+            "locale_scanner",
+            "code_attribution"
+          ]
+        },
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "WarningReason": {
+      "type": "string",
+      "enum": [
+        "W1_NO_IMPL_LINK",
+        "W2_NO_MODEL_ALLOCATION",
+        "W3_PARTIAL_SKIP",
+        "W4_NON_LEAF_CODE_TAG",
+        "W5_CHILD_WARN_ROLLUP"
+      ]
+    },
+    "SatisfactionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qname", "func_id", "status", "inherited_from_req_id", "location"],
+      "properties": {
+        "qname": { "type": "string", "minLength": 1 },
+        "func_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/FuncId" }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["holds", "fails", "unresolved"]
+        },
+        "inherited_from_req_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/ReqId" }
+          ]
+        },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "ModelVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_qname", "verdict", "engine", "strength", "location"],
+      "properties": {
+        "case_qname": { "type": "string", "minLength": 1 },
+        "verdict": {
+          "type": "string",
+          "enum": ["pass", "fail", "error", "inconclusive"]
+        },
+        "engine": { "type": "string" },
+        "strength": { "type": "string" },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "ImplLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["func_id", "file", "line", "symbol", "snippet", "snippet_truncated"],
+      "properties": {
+        "func_id": { "$ref": "#/$defs/FuncId" },
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": ["string", "null"] },
+        "snippet": { "type": "string" },
+        "snippet_truncated": { "type": "boolean" }
+      }
+    },
+    "TestExecutionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status", "duration_ms", "message"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "enum": ["pass", "fail", "error", "skip"]
+        },
+        "duration_ms": { "type": ["number", "null"], "minimum": 0 },
+        "message": { "type": ["string", "null"] }
+      }
+    },
+    "TestCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_id",
+        "req_ids",
+        "file",
+        "line",
+        "symbol",
+        "snippet",
+        "snippet_truncated",
+        "execution_status",
+        "results"
+      ],
+      "properties": {
+        "test_id": { "type": "string", "minLength": 1 },
+        "req_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": "string", "minLength": 1 },
+        "snippet": { "type": "string" },
+        "snippet_truncated": { "type": "boolean" },
+        "execution_status": {
+          "type": "string",
+          "enum": ["executed", "not_executed"]
+        },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TestExecutionResult" }
+        }
+      }
+    },
+    "RequirementAttachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "name", "label", "kind", "media_type", "size_bytes", "exists"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["markdown", "json", "text", "image", "other"]
+        },
+        "media_type": { "type": "string", "minLength": 1 },
+        "size_bytes": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 0 }
+          ]
+        },
+        "exists": { "type": "boolean" }
+      }
+    },
+    "Requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "req_id",
+        "parent_req_id",
+        "children_req_ids",
+        "is_leaf",
+        "qname",
+        "def_qname",
+        "title",
+        "description",
+        "review_status",
+        "inferred_source",
+        "constraints",
+        "location",
+        "satisfied_by",
+        "allocated_functions",
+        "model_verifications",
+        "model_check_status",
+        "impl_links",
+        "test_case_ids",
+        "warning_reasons",
+        "overall_status"
+      ],
+      "properties": {
+        "req_id": { "$ref": "#/$defs/ReqId" },
+        "parent_req_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/ReqId" }
+          ]
+        },
+        "children_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "is_leaf": { "type": "boolean" },
+        "qname": { "type": "string", "minLength": 1 },
+        "def_qname": { "type": ["string", "null"] },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "review_status": { "$ref": "#/$defs/ReviewStatus" },
+        "inferred_source": { "type": ["string", "null"] },
+        "constraints": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "location": { "$ref": "#/$defs/Location" },
+        "satisfied_by": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SatisfactionEntry" }
+        },
+        "allocated_functions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FuncId" }
+        },
+        "model_verifications": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ModelVerification" }
+        },
+        "model_check_status": { "$ref": "#/$defs/ModelCheckStatus" },
+        "impl_links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ImplLink" }
+        },
+        "test_case_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "warning_reasons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/WarningReason" }
+        },
+        "attachments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RequirementAttachment" }
+        },
+        "overall_status": { "$ref": "#/$defs/Status" }
+      }
+    },
+    "FunctionElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "func_id",
+        "qname",
+        "title",
+        "description",
+        "review_status",
+        "inferred_source",
+        "kind",
+        "owner_component_id",
+        "allocated_req_ids",
+        "impl_links",
+        "overall_status",
+        "location"
+      ],
+      "properties": {
+        "func_id": { "$ref": "#/$defs/FuncId" },
+        "qname": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "review_status": { "$ref": "#/$defs/ReviewStatus" },
+        "inferred_source": { "type": ["string", "null"] },
+        "kind": {
+          "type": "string",
+          "enum": ["part", "perform action", "action", "state"]
+        },
+        "owner_component_id": { "type": ["string", "null"] },
+        "allocated_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "impl_links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ImplLink" }
+        },
+        "overall_status": { "$ref": "#/$defs/NodeStatus" },
+        "location": { "$ref": "#/$defs/Location" }
+      }
+    },
+    "PortNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "qname", "name", "direction", "type_qname", "location"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "direction": {
+          "type": ["string", "null"],
+          "enum": ["in", "out", "inout", null]
+        },
+        "type_qname": { "type": ["string", "null"] },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "PartNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "qname",
+        "name",
+        "description",
+        "review_status",
+        "inferred_source",
+        "kind",
+        "def_qname",
+        "func_id",
+        "owned_func_ids",
+        "parent_id",
+        "children_ids",
+        "ports",
+        "allocated_req_ids",
+        "status",
+        "location"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "review_status": { "$ref": "#/$defs/ReviewStatus" },
+        "inferred_source": { "type": ["string", "null"] },
+        "kind": {
+          "type": "string",
+          "enum": ["part", "part def"]
+        },
+        "def_qname": { "type": ["string", "null"] },
+        "func_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/FuncId" }
+          ]
+        },
+        "owned_func_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FuncId" }
+        },
+        "parent_id": { "type": ["string", "null"] },
+        "children_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "ports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PortNode" }
+        },
+        "allocated_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "status": { "$ref": "#/$defs/NodeStatus" },
+        "location": { "$ref": "#/$defs/Location" }
+      }
+    },
+    "ConnectionEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from_node_id", "from_port_id", "to_node_id", "to_port_id", "label", "location"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from_node_id": { "type": "string", "minLength": 1 },
+        "from_port_id": { "type": ["string", "null"] },
+        "to_node_id": { "type": "string", "minLength": 1 },
+        "to_port_id": { "type": ["string", "null"] },
+        "label": { "type": ["string", "null"] },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "ArchitectureGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "connections", "mermaid"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PartNode" }
+        },
+        "connections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ConnectionEdge" }
+        },
+        "mermaid": { "type": ["string", "null"] }
+      }
+    },
+    "StateNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "qname",
+        "name",
+        "func_id",
+        "is_initial",
+        "parent_id",
+        "allocated_req_ids",
+        "status",
+        "location"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "func_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/FuncId" }
+          ]
+        },
+        "is_initial": { "type": "boolean" },
+        "parent_id": { "type": ["string", "null"] },
+        "allocated_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "status": { "$ref": "#/$defs/NodeStatus" },
+        "location": { "$ref": "#/$defs/Location" }
+      }
+    },
+    "TransitionEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "from_state_id", "to_state_id", "trigger", "location"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": ["string", "null"] },
+        "from_state_id": { "type": "string", "minLength": 1 },
+        "to_state_id": { "type": "string", "minLength": 1 },
+        "trigger": { "type": ["string", "null"] },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "BehaviorMachine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "qname", "kind", "func_id", "owner_component_id", "states", "transitions", "mermaid"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["state def", "state", "exhibit state"]
+        },
+        "func_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/FuncId" }
+          ]
+        },
+        "owner_component_id": { "type": ["string", "null"] },
+        "states": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StateNode" }
+        },
+        "transitions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TransitionEdge" }
+        },
+        "mermaid": { "type": ["string", "null"] }
+      }
+    },
+    "ActivityNodeKind": {
+      "type": "string",
+      "enum": ["start", "end", "action", "decision", "merge", "fork", "join"]
+    },
+    "ActivityNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "qname",
+        "name",
+        "node_kind",
+        "func_id",
+        "owner_component_id",
+        "allocated_req_ids",
+        "status",
+        "location"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "node_kind": { "$ref": "#/$defs/ActivityNodeKind" },
+        "func_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/FuncId" }
+          ]
+        },
+        "owner_component_id": { "type": ["string", "null"] },
+        "allocated_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "status": { "$ref": "#/$defs/NodeStatus" },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "ActivityEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from_node_id",
+        "to_node_id",
+        "edge_kind",
+        "guard",
+        "item_label",
+        "location"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from_node_id": { "type": "string", "minLength": 1 },
+        "to_node_id": { "type": "string", "minLength": 1 },
+        "edge_kind": {
+          "type": "string",
+          "enum": ["control", "flow"]
+        },
+        "guard": { "type": ["string", "null"] },
+        "item_label": { "type": ["string", "null"] },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "ActivityFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "qname",
+        "name",
+        "description",
+        "review_status",
+        "inferred_source",
+        "owner_component_id",
+        "nodes",
+        "edges",
+        "mermaid",
+        "location"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "review_status": { "$ref": "#/$defs/ReviewStatus" },
+        "inferred_source": { "type": ["string", "null"] },
+        "owner_component_id": { "type": ["string", "null"] },
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActivityNode" }
+        },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActivityEdge" }
+        },
+        "mermaid": { "type": ["string", "null"] },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "Actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "qname",
+        "name",
+        "description",
+        "use_case_ids",
+        "location"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "qname": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "use_case_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UcId" }
+        },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/Location" }
+          ]
+        }
+      }
+    },
+    "UseCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uc_id",
+        "qname",
+        "title",
+        "description",
+        "objective",
+        "review_status",
+        "inferred_source",
+        "subject_id",
+        "subject_name",
+        "actor_ids",
+        "included_uc_ids",
+        "activity_ids",
+        "allocated_req_ids",
+        "decision_ids",
+        "overall_status",
+        "location"
+      ],
+      "properties": {
+        "uc_id": { "$ref": "#/$defs/UcId" },
+        "qname": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "objective": { "type": ["string", "null"] },
+        "review_status": { "$ref": "#/$defs/ReviewStatus" },
+        "inferred_source": { "type": ["string", "null"] },
+        "subject_id": { "type": ["string", "null"] },
+        "subject_name": { "type": ["string", "null"] },
+        "actor_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "included_uc_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UcId" }
+        },
+        "activity_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allocated_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "decision_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AdrId" }
+        },
+        "overall_status": { "$ref": "#/$defs/NodeStatus" },
+        "location": { "$ref": "#/$defs/Location" }
+      }
+    },
+    "DesignDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adr_id",
+        "title",
+        "status",
+        "date",
+        "superseded_by",
+        "linked_req_ids",
+        "linked_func_ids",
+        "linked_uc_ids",
+        "context",
+        "decision",
+        "consequences",
+        "file",
+        "line"
+      ],
+      "properties": {
+        "adr_id": { "$ref": "#/$defs/AdrId" },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/DecisionStatus" },
+        "date": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "superseded_by": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/AdrId" }
+          ]
+        },
+        "linked_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        },
+        "linked_func_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FuncId" }
+        },
+        "linked_uc_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UcId" }
+        },
+        "context": { "type": ["string", "null"] },
+        "decision": { "type": ["string", "null"] },
+        "consequences": { "type": ["string", "null"] },
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "OrphanCodeLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tag_kind", "tag_id", "role", "file", "line", "symbol"],
+      "properties": {
+        "tag_kind": {
+          "type": "string",
+          "enum": ["req", "func"]
+        },
+        "tag_id": { "type": "string", "minLength": 1 },
+        "role": {
+          "type": "string",
+          "enum": ["impl", "test"]
+        },
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": ["string", "null"] }
+      }
+    },
+    "ModifiedRequirementDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["req_id", "changed_fields", "before", "after"],
+      "properties": {
+        "req_id": { "$ref": "#/$defs/ReqId" },
+        "changed_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "before": { "type": "object" },
+        "after": { "type": "object" }
+      }
+    },
+    "ModifiedUseCaseDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uc_id", "changed_fields", "before", "after"],
+      "properties": {
+        "uc_id": { "$ref": "#/$defs/UcId" },
+        "changed_fields": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "before": { "type": "object" },
+        "after": { "type": "object" }
+      }
+    },
+    "VVTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["req_id", "from_status", "to_status"],
+      "properties": {
+        "req_id": { "$ref": "#/$defs/ReqId" },
+        "from_status": { "$ref": "#/$defs/Status" },
+        "to_status": { "$ref": "#/$defs/Status" }
+      }
+    },
+    "DiffSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_generated_at",
+        "summary_delta",
+        "requirements",
+        "vv_transitions",
+        "functions",
+        "use_cases",
+        "test_cases",
+        "architecture",
+        "behaviors"
+      ],
+      "properties": {
+        "baseline_generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "summary_delta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["leaf_requirements_total", "pass", "warn", "fail", "unlinked"],
+          "properties": {
+            "leaf_requirements_total": { "type": "integer" },
+            "pass": { "type": "integer" },
+            "warn": { "type": "integer" },
+            "fail": { "type": "integer" },
+            "unlinked": { "type": "integer" }
+          }
+        },
+        "requirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added", "removed", "modified"],
+          "properties": {
+            "added": { "type": "array", "items": { "$ref": "#/$defs/ReqId" } },
+            "removed": { "type": "array", "items": { "$ref": "#/$defs/ReqId" } },
+            "modified": { "type": "array", "items": { "$ref": "#/$defs/ModifiedRequirementDiff" } }
+          }
+        },
+        "vv_transitions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regressions", "improvements"],
+          "properties": {
+            "regressions": { "type": "array", "items": { "$ref": "#/$defs/VVTransition" } },
+            "improvements": { "type": "array", "items": { "$ref": "#/$defs/VVTransition" } }
+          }
+        },
+        "functions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added", "removed"],
+          "properties": {
+            "added": { "type": "array", "items": { "$ref": "#/$defs/FuncId" } },
+            "removed": { "type": "array", "items": { "$ref": "#/$defs/FuncId" } }
+          }
+        },
+        "use_cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added", "removed", "modified"],
+          "properties": {
+            "added": { "type": "array", "items": { "$ref": "#/$defs/UcId" } },
+            "removed": { "type": "array", "items": { "$ref": "#/$defs/UcId" } },
+            "modified": { "type": "array", "items": { "$ref": "#/$defs/ModifiedUseCaseDiff" } }
+          }
+        },
+        "test_cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added", "removed"],
+          "properties": {
+            "added": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "removed": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "architecture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added_nodes", "removed_nodes", "added_connections", "removed_connections"],
+          "properties": {
+            "added_nodes": { "type": "array", "items": { "type": "string" } },
+            "removed_nodes": { "type": "array", "items": { "type": "string" } },
+            "added_connections": { "type": "array", "items": { "type": "string" } },
+            "removed_connections": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "behaviors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["added_states", "removed_states", "added_transitions", "removed_transitions"],
+          "properties": {
+            "added_states": { "type": "array", "items": { "type": "string" } },
+            "removed_states": { "type": "array", "items": { "type": "string" } },
+            "added_transitions": { "type": "array", "items": { "type": "string" } },
+            "removed_transitions": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "code_attribution": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/CodeAttributionDiff" }
+          ]
+        }
+      }
+    },
+    "LocaleStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "translated", "missing", "stale", "orphan"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "translated": { "type": "integer", "minimum": 0 },
+        "missing": { "type": "integer", "minimum": 0 },
+        "stale": { "type": "integer", "minimum": 0 },
+        "orphan": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "LocalizedTitleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "stale"],
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "LocalizedNameEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "stale"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "LocalizedActivityEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "stale", "labels"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "stale": { "type": "boolean" },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "LocalizedStateEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "stale"],
+      "properties": {
+        "name": { "type": "string" },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "LocalizedBehaviorEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "stale", "states", "transitions"],
+      "properties": {
+        "name": { "type": "string" },
+        "stale": { "type": "boolean" },
+        "states": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedStateEntry" }
+        },
+        "transitions": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "LocalizedDecisionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "context", "decision", "consequences", "stale"],
+      "properties": {
+        "title": { "type": "string" },
+        "context": { "type": ["string", "null"] },
+        "decision": { "type": ["string", "null"] },
+        "consequences": { "type": ["string", "null"] },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "LocalizedUseCaseEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "objective", "stale"],
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "objective": { "type": ["string", "null"] },
+        "stale": { "type": "boolean" }
+      }
+    },
+    "LocaleCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "stats",
+        "requirements",
+        "functions",
+        "components",
+        "activities",
+        "behaviors"
+      ],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "stats": { "$ref": "#/$defs/LocaleStats" },
+        "requirements": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedTitleEntry" }
+        },
+        "functions": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedTitleEntry" }
+        },
+        "components": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedNameEntry" }
+        },
+        "activities": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedActivityEntry" }
+        },
+        "behaviors": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedBehaviorEntry" }
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedDecisionEntry" }
+        },
+        "actors": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedNameEntry" }
+        },
+        "use_cases": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocalizedUseCaseEntry" }
+        }
+      }
+    },
+    "LocalizationSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_language", "locales"],
+      "properties": {
+        "base_language": { "type": "string", "minLength": 1 },
+        "locales": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LocaleCatalog" }
+        }
+      }
+    },
+    "CodeAttributionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "scope", "enforcement"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["off", "file", "reachability"]
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["all", "changed"]
+        },
+        "enforcement": {
+          "type": "string",
+          "enum": ["warn", "fail", "fail_on_new"]
+        },
+        "coverage_enforcement": {
+          "type": "string",
+          "enum": ["warn", "fail", "fail_on_new"]
+        }
+      }
+    },
+    "CodeAttributionMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_files",
+        "modeled_files",
+        "unmodeled_files",
+        "ignored_files",
+        "total_executable_symbols",
+        "direct_symbols",
+        "lexical_symbols",
+        "transitive_symbols",
+        "ignored_symbols",
+        "unmodeled_symbols",
+        "unmodeled_entrypoints",
+        "attribution_ratio"
+      ],
+      "properties": {
+        "total_files": { "type": "integer", "minimum": 0 },
+        "modeled_files": { "type": "integer", "minimum": 0 },
+        "unmodeled_files": { "type": "integer", "minimum": 0 },
+        "ignored_files": { "type": "integer", "minimum": 0 },
+        "total_executable_symbols": { "type": "integer", "minimum": 0 },
+        "direct_symbols": { "type": "integer", "minimum": 0 },
+        "lexical_symbols": { "type": "integer", "minimum": 0 },
+        "transitive_symbols": { "type": "integer", "minimum": 0 },
+        "ignored_symbols": { "type": "integer", "minimum": 0 },
+        "unmodeled_symbols": { "type": "integer", "minimum": 0 },
+        "unmodeled_entrypoints": { "type": "integer", "minimum": 0 },
+        "attribution_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "DynamicCoverageDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "hit_lines",
+        "total_lines",
+        "reaching_func_ids",
+        "linked_req_ids"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["covered", "uncovered", "not_collected"]
+        },
+        "hit_lines": { "type": ["integer", "null"], "minimum": 0 },
+        "total_lines": { "type": ["integer", "null"], "minimum": 0 },
+        "reaching_func_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FuncId" }
+        },
+        "linked_req_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReqId" }
+        }
+      }
+    },
+    "DynamicCoverageSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lines_total",
+        "lines_covered",
+        "line_rate",
+        "uncovered_attributed_symbols"
+      ],
+      "properties": {
+        "lines_total": { "type": "integer", "minimum": 0 },
+        "lines_covered": { "type": "integer", "minimum": 0 },
+        "line_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "uncovered_attributed_symbols": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "DynamicCoverageSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "report_paths", "summary"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "report_paths": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "summary": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/DynamicCoverageSummary" }
+          ]
+        }
+      }
+    },
+    "CodeAttributionFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "code",
+        "kind",
+        "file",
+        "line",
+        "end_line",
+        "symbol",
+        "visibility",
+        "language",
+        "is_changed_in_git",
+        "dynamic_coverage"
+      ],
+      "properties": {
+        "finding_id": { "type": "string", "minLength": 1 },
+        "code": {
+          "type": "string",
+          "enum": [
+            "U1_UNMODELED_FILE",
+            "U2_UNMODELED_ENTRYPOINT",
+            "U3_UNMODELED_FUNCTION",
+            "U4_UNCOVERED_BEHAVIOR"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["file", "entrypoint", "function", "uncovered_behavior"]
+        },
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": ["integer", "null"], "minimum": 1 },
+        "symbol": { "type": ["string", "null"] },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"]
+        },
+        "language": { "type": "string", "minLength": 1 },
+        "is_changed_in_git": { "type": "boolean" },
+        "dynamic_coverage": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/DynamicCoverageDetail" }
+          ]
+        }
+      }
+    },
+    "CodeAttributionIgnored": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "line", "symbol", "scope", "reason"],
+      "properties": {
+        "file": { "$ref": "#/$defs/RepoRelativePath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": ["string", "null"] },
+        "scope": {
+          "type": "string",
+          "enum": ["symbol", "file"]
+        },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "CodeAttributionSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "metrics",
+        "findings",
+        "ignored",
+        "file_func_map",
+        "dynamic_coverage"
+      ],
+      "properties": {
+        "policy": { "$ref": "#/$defs/CodeAttributionPolicy" },
+        "metrics": { "$ref": "#/$defs/CodeAttributionMetrics" },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CodeAttributionFinding" }
+        },
+        "ignored": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CodeAttributionIgnored" }
+        },
+        "file_func_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/FuncId" }
+          }
+        },
+        "dynamic_coverage": { "$ref": "#/$defs/DynamicCoverageSection" }
+      }
+    },
+    "CodeAttributionDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added_unmodeled",
+        "resolved_unmodeled",
+        "added_ignored",
+        "removed_ignored",
+        "attribution_ratio_delta"
+      ],
+      "properties": {
+        "added_unmodeled": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "resolved_unmodeled": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "added_ignored": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "removed_ignored": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "attribution_ratio_delta": { "type": ["number", "null"] },
+        "added_uncovered": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "resolved_uncovered": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "line_rate_delta": { "type": ["number", "null"] }
+      }
+    },
+    "WorkspaceFileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role", "ignore_reason"],
+      "properties": {
+        "path": { "$ref": "#/$defs/RepoRelativePath" },
+        "role": {
+          "type": "string",
+          "enum": ["model", "impl", "test", "decision", "attachment", "asset"]
+        },
+        "ignore_reason": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "string",
+              "enum": ["config", "inline", "no_executable_symbols"]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

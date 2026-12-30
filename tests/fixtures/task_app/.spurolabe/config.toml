@@ -1,0 +1,41 @@
+# Model files or directories to parse via opensysml SDK
+model_paths = [".spurolabe/model"]
+
+# ADR Markdown directories (YAML frontmatter + Context / Decision / Consequences)
+decision_paths = [".spurolabe/docs/decisions"]
+
+# Requirement attachment directories referenced by @attach directives in requirement doc blocks
+attachment_paths = [".spurolabe/attachments"]
+
+# Natural language for SysML v2 doc comments, notes, and element names (e.g. "en", "ja")
+model_language = "en"
+
+# Maximum lines stored per extracted code snippet inside IR / HTML snapshots
+max_snippet_lines = 40
+
+# Source and test scan roots (falls back to path convention when omitted)
+src_paths = ["src"]
+test_paths = ["tests"]
+
+# Directories excluded from CodeScanner
+exclude = [
+  ".git",
+  ".venv",
+  "node_modules",
+  "dist",
+  "build",
+  "target",
+  ".spurolabe/reports",
+]
+
+# JUnit XML paths or glob patterns (supports multiple files for polyglot repos)
+junit_xml = [".spurolabe/reports/*.xml"]
+
+# CI gate and editor link defaults
+strict = false
+link_root = ""
+
+# Local dashboard server settings (localhost only)
+[dashboard]
+host = "127.0.0.1"
+port = 8765

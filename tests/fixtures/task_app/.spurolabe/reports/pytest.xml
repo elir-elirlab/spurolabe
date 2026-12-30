@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="4" time="0.025">
+    <testcase classname="tests.test_task_api" name="test_task_crud[Buy milk]" file="tests/test_task_api.py" time="0.005" />
+    <testcase classname="tests.test_task_api" name="test_task_crud[Write specs]" file="tests/test_task_api.py" time="0.004" />
+    <testcase classname="tests.test_task_api" name="test_title_length_limit" file="tests/test_task_api.py" time="0.003" />
+    <testcase classname="tests.test_task_store" name="test_persist_tasks" file="tests/test_task_store.py" time="0.006" />
+  </testsuite>
+</testsuites>

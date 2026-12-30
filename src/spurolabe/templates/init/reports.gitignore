@@ -1,0 +1,10 @@
+# Ignore transient test reports, ad-hoc exports, and local baseline snapshots by default.
+# Note: baseline.json contains local workspace_root paths and timestamps.
+# Uncomment `!baseline.json` below only if you intentionally track baseline.json in Git
+# (consider setting `link_root` in .spurolabe/config.toml to avoid leaking local paths).
+*
+!.gitignore
+!.gitkeep
+# !baseline.json
+
+# --- custom rules below (preserved by spurolabe sync) ---

@@ -1,0 +1,450 @@
+locale: ja
+base_language: en
+
+requirements:
+  REQ-API-0001:
+    source_hash: a996c46b
+    title: API配信とHTMLスナップショット
+    description: FastAPI がキャッシュ／再解析付き IR API を配信し、単一 HTML スナップショットがオフライン動作すること。
+  REQ-CLI-0001:
+    source_hash: 8ea16fba
+    title: ワークスペース初期化機能
+    description: spurolabe init が既存レイアウトを自動検出し、.spurolabe/ 設定とターゲット別の 2 スキル構成（spurolabe / spurolabe-import）を安全に初期生成すること。
+  REQ-CLI-0002:
+    source_hash: 842b68cc
+    title: CIゲートとエクスポート機能
+    description: spurolabe check（既定は未検証許容 / --strict で 100% 必須）と export が JSON / HTML 出力を行うこと。
+  REQ-CLI-0003:
+    source_hash: 11787f19
+    title: 既存プロジェクト探索と導入支援
+    description: spurolabe init が既存構成を自動検出して 2 スキルを配置し、spurolabe discover が導入用インベントリを出力すること。
+  REQ-CLI-0004:
+    source_hash: 4087f753
+    title: ワークスペース管理資産同期機能
+    description: spurolabe sync がユーザー資産を破壊せず導入済みスキルと管理ファイルを最新化・config.toml の新キーを通知し、spurolabe check が管理資産の古さを非ブロッキングに検知すること。
+  REQ-CLI-0005:
+    source_hash: ddcbfb3e
+    title: 退行検知CIゲート
+    description: --baseline 指定時に既存未検証要件を許容したまま葉要件の V&V 状態悪化（Regression）を既定で exit 1 遮断し、意図的な退行許容用の --allow-regression オプションを提供すること。
+  REQ-CLI-0006:
+    source_hash: 77a1c97b
+    title: 変更影響分析およびWhat-IfシミュレーションCLI
+    description: spurolabe impact が Git 変更（--git-base / --baseline モデル差分含む）および任意要素・仮想ファイル起点の What-If シミュレーションを実行し、直接影響・1-hop 間接影響・関連 ADR・再実行対象テストを summary / json / --tests-only で出力すること。
+  REQ-CLI-0007:
+    source_hash: d5e4720c
+    title: 多言語初期化およびロケール同期CLI
+    description: spurolabe init --locales による多言語ワークスペース初期化と、spurolabe locale sync（--dry-run / --prune 対応）による翻訳ファイル雛形生成・鮮度管理を提供すること。
+  REQ-COMP-0001:
+    source_hash: 2cdca23a
+    title: サードパーティライセンス準拠
+    description: Apache-2.0 互換のランタイム依存ライセンスのみを使用し、静的配信資産・wheel・単一 HTML スナップショットへサードパーティ著作権表示とライセンス全文を同梱すること。
+  REQ-MOD-0001:
+    source_hash: 560d55a5
+    title: モデル抽出と開世界Linter
+    description: OpenSysMLAdapter による正規化 IR 抽出および開世界オントロジー Linter 規則群（M1〜M4）。
+  REQ-MOD-0002:
+    source_hash: b88ff2a2
+    title: コードタグスキャン機能
+    description: Python 複数行文字列内の擬似タグを無視しつつ、有効な @func / @req リンクを正確に抽出すること。
+  REQ-MOD-0003:
+    source_hash: 036a76ac
+    title: 多言語JUnit突合とV&V集計
+    description: 複数言語の JUnit XML を結合して @req テストへ突合し、4 値信号機ステータスを正確に集計すること。
+  REQ-MOD-0004:
+    source_hash: ec4fa87c
+    title: 意味的ベースラインDiff機能
+    description: --baseline 指定時に連番 ID ズレによる誤検知なく要件増減や V&V 退行・改善を報告すること。
+  REQ-MOD-0005:
+    source_hash: b03a55d5
+    title: AI推定ドラフトのレビュー追跡
+    description: doc 内の [INFERRED] マーカーを IR へ抽出して check 注記とゼロノイズなダッシュボードレビュー UI で可視化し、確定時の意味的 Diff を検知できること。
+  REQ-MOD-0006:
+    source_hash: 73c4ebc8
+    title: 要件添付ファイル管理とプレビュー
+    description: 要件 doc の @attach 宣言で .spurolabe/attachments/ 配下の設計メモ・JSONサンプル・画像等を安全に紐づけ、ライブダッシュボードで Markdown 描画を含むプレビュー・リンク切れ警告・影響分析追跡を提供すること。
+  REQ-MOD-0007:
+    source_hash: b9f57ed4
+    title: モデル正規化抽出と開世界受容
+    description: OpenSysMLAdapter が SysML v2 モデル（日本語名・制約・検証ケース・未採用構文を含む）から正規化 IR を抽出し、エンジン起動失敗時に回避策を案内すること。
+  REQ-MOD-0008:
+    source_hash: 37aedd0f
+    title: 'M1: 定義へのID付与禁止'
+    description: 'M1_ID_ON_DEFINITION（error / CI 遮断）: part def・requirement def・action def・state def 等の型定義に <''REQ-...''> / <''FUNC-...''> を付与した場合にエラーを報告すること。'
+  REQ-MOD-0009:
+    source_hash: c9c0ff4a
+    title: 'M2: 要件ネスト深さ上限5階層'
+    description: 'M2_REQ_DEPTH_EXCEEDED（warning）: 要件ツリーのネスト深さが 6 階層以上に達した場合に警告を報告し、5 階層以内は許容すること。'
+  REQ-MOD-0010:
+    source_hash: c496a728
+    title: 'M3: 必須docコメント欠落検知'
+    description: 'M3_MISSING_DOC（warning）: Component・Feature・Requirement に doc ブロックコメントが欠落している場合に重複なく警告を報告すること。'
+  REQ-MOD-0011:
+    source_hash: 4a3f89e9
+    title: 'M4: コンポーネント未所属機能検知'
+    description: 'M4_UNOWNED_FEATURE（warning）: perform action / action の FUNC がどの Component にも所属していない場合に警告を報告すること（ルート part は除外）。'
+  REQ-MOD-0012:
+    source_hash: '77893445'
+    title: 設計判断ADR連携
+    description: .spurolabe/docs/decisions/ 等とモデル要素を結ぶ DesignDecision（ADR）を抽出・表示できること。
+  REQ-MOD-0013:
+    source_hash: 514f63d7
+    title: 処理フロー・アクティビティ表現
+    description: action def による処理手順・データフロー（flow / first ... then）をモデル抽出・可視化できること。
+  REQ-MOD-0014:
+    source_hash: 313908fa
+    title: ユースケース・アクター対応と上流トレーサビリティ
+    description: SysML v2 の UseCase・Actor（use case / actor / subject / objective / include / activity / requirement 紐付け）を CLI・IR・ダッシュボード全体で抽出・検証・翻訳・Diff・影響分析・可視化できること。
+  REQ-MOD-0015:
+    source_hash: 5337735b
+    title: モデル制約・検証ケース対応
+    description: 再利用可能な constraint def および verification def の抽出・自動評価・CI ゲート反映およびダッシュボード一覧表示に対応すること。
+  REQ-MOD-0016:
+    source_hash: 80d28ac6
+    title: モデル多言語サイドカー翻訳と鮮度検知
+    description: 単一言語モデリングとオプトイン多言語モデリング（model_locales）を切り替えられ、source_hash により未翻訳・孤立・古い翻訳を非ブロッキング検知し、ダッシュボードと単一 HTML スナップショットで表示言語切替・フォールバックを提供すること。
+  REQ-MOD-0017:
+    source_hash: 19bbb4de
+    title: 多言語コード帰属と野良コード検知
+    description: Tree-sitter を用いた多言語シンボルグラフ（Python / TS / JS / Rust / C++）で未モデル化ファイル・エントリポイント・非到達関数（U0〜U3）を検知し、監査付きインライン除外・ベースライン Diff 追跡・推移的影響マッピング・標準ライブラリのみによる Cobertura XML / LCOV 動的ラインカバレッジ連携（coverage_enforcement 付きの U4_UNCOVERED_BEHAVIOR）、およびダッシュボード可視化（サマリー KPI・ベースライン帰属/カバレッジ差分・検証タブの未モデル化/未実行/除外一覧・Live 限定 /api/source プレビューとメタデータ専用 HTML スナップショット）を提供すること。
+  REQ-PERF-0001:
+    source_hash: 20a9ccb9
+    title: スニペット行数上限制約
+    description: 実装およびテストから抽出するコードスニペットは最大 40 行以内で打ち切られること。
+  REQ-QUAL-0001:
+    source_hash: f115d301
+    title: 品質・セキュリティ要求グループ
+    description: 安全性・堅牢性・出力量上限制約に関する非機能・品質要求群。
+  REQ-SEC-0001:
+    source_hash: f7e12817
+    title: ループバック限定バインド制約
+    description: 意図しない外部公開を防ぐため、ダッシュボードサーバーは非ループバックホストの指定を拒否すること。
+  REQ-SEC-0002:
+    source_hash: e2b9de32
+    title: HTML埋め込みJSONエスケープ
+    description: スナップショット HTML 生成時にインライン JSON 内の </script> や行区切り文字を安全にエスケープすること。
+  REQ-SYS-0001:
+    source_hash: ea0c5978
+    title: Spurolabe全体要求
+    description: Spurolabe システム全体の最上位要求。
+  REQ-SYS-0002:
+    source_hash: e177c902
+    title: 機能要求グループ
+    description: CLI・モデル解析・トレーサビリティ・設計知識連携・ダッシュボード配信/UI に関する機能要求群。
+  REQ-SYS-0003:
+    source_hash: 2cbc54b7
+    title: CLI・ワークスペース運用要求
+    description: CLI サブコマンドによるワークスペース初期化・発見・同期および CI ゲート・成果物出力に関する要求群。
+  REQ-SYS-0004:
+    source_hash: 5a192d99
+    title: SysMLモデル解析・表現要求
+    description: SysML v2 モデルの抽出・開世界 Linter・振る舞い/階層/検証ケース表現に関する要求群。
+  REQ-SYS-0005:
+    source_hash: cdae3002
+    title: トレーサビリティ・V&V・差分解析要求
+    description: ソースコードタグ抽出・テスト結果突合・意味的ベースライン Diff・AI 推定レビュー追跡に関する要求群。
+  REQ-SYS-0006:
+    source_hash: c1ff1133
+    title: 設計知識・関連資料連携要求
+    description: 設計判断 ADR や要件添付ファイル等の補足ドキュメントをモデル要素へ紐づけ・参照できる要求群。
+  REQ-SYS-0007:
+    source_hash: e35e2ba7
+    title: ダッシュボード配信・可視化UI要求
+    description: ローカル API 配信・オフライン HTML スナップショット・Web ダッシュボード各画面の可視化と操作性に関する要求群。
+  REQ-UI-0001:
+    source_hash: 00684ad1
+    title: ダッシュボードUIと操作性
+    description: サマリー（KPI・Next Actions・Diff明細）・ファイル・構成/状態遷移図・要件・検証・影響分析の 6 画面および AI 推定レビュー表示・テーマ/言語切替に対応すること。
+  REQ-UI-0002:
+    source_hash: 008ed1f7
+    title: 変更影響分析ビュー機能
+    description: Git 変更ファイルまたは任意要素を起点に、影響する Component・Function・Requirement・TestCase・接続先間接影響・未紐付け変更ファイル警告を一覧表示できること。
+  REQ-UI-0003:
+    source_hash: 94cab5dd
+    title: ファイル逆引きトレーサビリティ探索ビュー
+    description: 独立したファイルタブで設定対象ルート配下の全ファイル（未タグ含む）を階層ツリー表示し、単一ファイルまたはディレクトリ選択から付与タグ・帰属状態・紐づく機能/要件/テスト/ADR を階層表示とフラット表示で切り替えて逆引きできること。
+
+functions:
+  FUNC-API-0001:
+    source_hash: 98b3b2f7
+    title: ダッシュボードAPI配信
+    description: ループバック限定で /api/health・/api/ir・/api/refresh と React 静的資産を配信する。
+  FUNC-API-0002:
+    source_hash: c4bad0b5
+    title: オフラインHTML生成
+    description: インライン埋め込み向けに安全にエスケープした window.__SPUROLABE_IR__ HTML を生成する。
+  FUNC-CLI-0001:
+    source_hash: 8433d145
+    title: ワークスペース初期化
+    description: 既存構成を自動検出し、.spurolabe/ 設定・スターター SysML モデル・2 スキル構成の Agent Skill（spurolabe / spurolabe-import）を初期生成する。
+  FUNC-CLI-0002:
+    source_hash: 52b1e1a9
+    title: V&Vチェック実行
+    description: V&V トレーサビリティ検証・Diff サマリー・AI 推定要レビュー件数の非ブロッキング注記を表示し、CI ゲート終了コードを返す。
+  FUNC-CLI-0003:
+    source_hash: 2073cd4b
+    title: 成果物エクスポート
+    description: 共通 IR v0.2.0 JSON または自己完結型の単一 HTML スナップショットを書き出す。
+  FUNC-CLI-0004:
+    source_hash: b1ceab51
+    title: プロジェクト構成発見
+    description: 既存プロジェクトのディレクトリ構成・仕様書・モジュール・テスト・既存タグを走査し、JSON またはサマリーを返す。
+  FUNC-CLI-0005:
+    source_hash: 7df2ea5e
+    title: ワークスペース同期
+    description: 既存の .sysml モデル・ADR・config.toml を保護しつつ、導入済み Agent Skill と管理ファイルを最新化し、config.toml の未設定新キーを通知する。
+  FUNC-CLI-0006:
+    source_hash: '89286072'
+    title: 変更影響分析CLI実行
+    description: spurolabe impact サブコマンドとして現在変更（Git/ベースライン差分）および What-If シミュレーションの影響範囲を summary / json / --tests-only で出力する。
+  FUNC-CLI-0007:
+    source_hash: 1cb934dc
+    title: ロケール翻訳ファイル同期CLI
+    description: spurolabe locale sync として多言語モデル用のサイドカー翻訳 YAML を生成・鮮度同期する。
+  FUNC-MOD-0001:
+    source_hash: f690cfba
+    title: モデル抽出とLinter検査
+    description: opensysml SDK で SysML v2 モデルを解析して [INFERRED] レビュー属性を抽出し、開世界オントロジー Linter（M1〜M4）を実行する。
+  FUNC-MOD-0002:
+    source_hash: 57e1c3fd
+    title: コードタグ抽出
+    description: Python・TypeScript/JS・Rust・C++ 等の @func / @req タグと最大 40 行のコードスニペットを抽出する。
+  FUNC-MOD-0003:
+    source_hash: b92c6d96
+    title: JUnitテスト突合
+    description: 多言語の JUnit XML レポートを統合読み込みし、3 段階ルールで @req テストへ突合する。
+  FUNC-MOD-0004:
+    source_hash: b070f3b2
+    title: 共通IR組み立てと検証
+    description: 決定論的な共通 IR v0.2.0 JSON と 4 値信号機ステータスを組み立て、JSON Schema を検証する。
+  FUNC-MOD-0005:
+    source_hash: 9bda5f3c
+    title: ベースライン意味的Diff計算
+    description: 連番 ID ズレや行番号移動に誤検知されない意味的 Diff（review_status 変更含む）と V&V 退行・改善を計算する。
+  FUNC-MOD-0006:
+    source_hash: afc9a9b5
+    title: Git変更ファイル収集
+    description: 作業ツリー差分または --git-base 比較から変更ファイル一覧を収集し、IR の provenance へ格納する。
+  FUNC-MOD-0007:
+    source_hash: 166f174d
+    title: 設計判断ADR抽出
+    description: .spurolabe/docs/decisions/ の YAML フロントマター付き ADR をスキャンし、IR へ統合・リンク検証する。
+  FUNC-MOD-0008:
+    source_hash: b1f71cdc
+    title: リポジトリ構造スキャン
+    description: OpenSysML を起動せず軽量にソース・テスト配置、ドキュメント、言語、既存タグを抽出する。
+  FUNC-MOD-0009:
+    source_hash: fd42c6a1
+    title: 要件添付ファイル解決
+    description: 要件 doc の @attach 宣言を解析し、.spurolabe/attachments/ 配下のメタデータとリンク切れ警告を抽出する。
+  FUNC-MOD-0010:
+    source_hash: 7d4cd6fd
+    title: 変更影響・What-If解析
+    description: 共通 IR からファイル変更・モデル差分・任意要素（Component/Function/Requirement）起点の直接影響、1-hop 間接影響（構成接続・Activity Flow）、ADR、再実行テストを算出する。
+  FUNC-MOD-0011:
+    source_hash: 7c22109e
+    title: モデル多言語翻訳スキャンと鮮度検知
+    description: .spurolabe/locales/<lang>.yaml を読み込み、source_hash 比較により未翻訳・孤立・古い翻訳（L1〜L4）を非ブロッキング検知して IR へ統合する。
+  FUNC-MOD-0012:
+    source_hash: a48ae209
+    title: 多言語コード帰属解析
+    description: Tree-sitter を用いた多言語シンボルグラフ（Python / TS / JS / Rust / C++）を構築し、@func 到達性帰属（U0〜U3）・@spurolabe-ignore 監査・Cobertura XML / LCOV 動的ラインカバレッジ統合（U4）を算出する。
+  FUNC-SYS-0001:
+    source_hash: 507029ed
+    title: spurolabe本体
+    description: Spurolabe アプリケーションシステムのルートインスタンス。
+  FUNC-UI-0001:
+    source_hash: aefad099
+    title: ダッシュボード基盤とサマリー描画
+    description: アプリシェル・ヘッダー・インスペクタ・サマリー（ヘルスグラフ・コード帰属率および動的カバレッジ KPI・次アクション・帰属/カバレッジ差分を含む Diff 明細）・IR 読み込み・テーマ/言語切替を描画する。
+  FUNC-UI-0002:
+    source_hash: 1589c564
+    title: IR整形とエディタリンク生成
+    description: 要件ツリー構築・フォールバックノード生成・正規化済み vscode:// ディープリンク・多言語 IR 投影を生成する。
+  FUNC-UI-0003:
+    source_hash: 1d17408c
+    title: 変更影響分析ビュー描画
+    description: Git 変更差分および任意要素起点（What-If）から、直接・間接影響範囲と再実行テストをツリー表示する。
+  FUNC-UI-0004:
+    source_hash: dba027dc
+    title: システム構成・振る舞い図描画
+    description: システム構成図・アクティビティ処理フロー図・状態遷移図と図切替 UI・レイアウト永続化を描画する。
+  FUNC-UI-0005:
+    source_hash: e2f070b6
+    title: 要件・検証一覧ビュー描画
+    description: 要件ツリー一覧・検証マトリクス・テスト実行結果バッジ、およびコード帰属パネル（未モデル化・U4 未実行フィルタ・動的カバレッジバッジ・監査付き @spurolabe-ignore 一覧・Live 限定 /api/source プレビューとメタデータ専用スナップショット）を描画する。
+  FUNC-UI-0006:
+    source_hash: 8c3d4b46
+    title: ファイル逆引きトレーサビリティビュー描画
+    description: 検索可能なワークスペースファイルツリーと逆引きビュー（単一ファイル/ディレクトリ選択、タグ・帰属内訳、紐づく機能/要件/テスト/ADR の階層表示・フラット表示切替）を備えた独立タブを描画する。
+
+components:
+  SpurolabeSystem::spurolabeApp:
+    source_hash: 507029ed
+    name: spurolabe本体
+    description: Spurolabe アプリケーションシステムのルートインスタンス。
+  SpurolabeSystem::spurolabeApp::analysisEngine:
+    source_hash: e157aefd
+    name: 解析エンジン
+    description: OpenSysML 解析・コードスキャン・Tree-sitter 多言語コード帰属解析・JUnit 突合・IR 生成・意味的 Diff を担う中核エンジン。
+  SpurolabeSystem::spurolabeApp::cli:
+    source_hash: b2542b94
+    name: CLI
+    description: init / sync / discover / check / export / impact / dashboard / locale サブコマンドを提供する Typer CLI エントリポイント。
+  SpurolabeSystem::spurolabeApp::server:
+    source_hash: db33c8ec
+    name: サーバー
+    description: FastAPI ローカルダッシュボード API と単一 HTML スナップショット生成を担うバックエンド。
+  SpurolabeSystem::spurolabeApp::webUi:
+    source_hash: d2de7cc8
+    name: Web画面
+    description: React 19 + Vite 製 6 画面トレーサビリティ UI（サマリー・ファイル・システム構成/振る舞い図・要件・検証・影響分析）。
+
+activities:
+  SpurolabeSystem::ChangeImpactWhatIfFlow:
+    source_hash: f5ae3768
+    name: 変更影響分析・What-Ifフロー
+    description: spurolabe impact 実行時の現在変更（Git/ベースライン差分）および What-If シミュレーション解析フロー。
+    labels:
+      CommonIRData: 共通IRデータ
+      decideIrSource: IR取得分岐
+      hasExistingIr: 既存IR指定あり
+      mergeBeforeImpact: 影響解析前合流
+  SpurolabeSystem::LiveDashboardAnalysisFlow:
+    source_hash: c63fe147
+    name: ライブダッシュボード表示・分析フロー
+    description: spurolabe dashboard 起動時の IR 配信から各ビュー描画・影響分析までの処理フロー。
+    labels:
+      CommonIRData: 共通IRデータ
+      UiStream: UI画面ストリーム
+      forkViewRendering: 各ビュー描画分岐
+      joinViewRendering: 画面描画合流
+  SpurolabeSystem::OfflineHtmlSnapshotFlow:
+    source_hash: c774f028
+    name: オフラインHTMLスナップショット生成・閲覧フロー
+    description: spurolabe export --format html で単一 HTML を生成しブラウザでオフライン閲覧するフロー。
+    labels:
+      CommonIRData: 共通IRデータ
+      SnapshotHtml: スナップショットHTML
+  SpurolabeSystem::VVAnalysisPipeline:
+    source_hash: aa3122cd
+    name: V&V解析パイプライン
+    description: spurolabe check / export 実行時の主要処理フロー（順序・並列合流・分岐・論理データ名）。
+    labels:
+      CommonIRData: 共通IRデータ
+      decideBaselineCompare: ベースライン比較判定
+      hasBaseline: ベースライン指定あり
+      joinCollectedResults: 収集結果合流
+      mergeBeforeExport: 出力前合流
+      startParallelCollection: 並列収集開始
+  SpurolabeSystem::WorkspaceInitDiscoverFlow:
+    source_hash: 04ac6134
+    name: ワークスペース初期化・発見フロー
+    description: spurolabe init / discover 実行時のリポジトリ構造スキャン連携フロー。
+    labels:
+      decideEntryCommand: 開始コマンド判定
+      isInitMode: 初期化モード
+      mergeBeforeScan: 走査前合流
+  SpurolabeSystem::WorkspaceSyncFreshnessFlow:
+    source_hash: f2e39ae7
+    name: ワークスペース同期・鮮度検知フロー
+    description: spurolabe check での管理資産鮮度検知から spurolabe sync による最新化までのフロー。
+    labels:
+      decideSyncNeeded: 同期必要性判定
+      hasManagedDrift: 管理資産の差分あり
+      mergeSyncDone: 同期終了合流
+
+behaviors: {}
+
+decisions:
+  ADR-0001:
+    source_hash: 07e8da75
+    title: Phase 1 では Feature と Function を 1 層に統合する
+    context: SysML v2 で最初から UseCase・Feature・Function を厳密に多層分離すると、AI エージェントが生成する `.sysml` ファイルが冗長になり、出力の揺らぎや保守コストが増大する。
+    decision: Phase 1（Core Profile v1）では `part def` 内の `perform action <'FUNC-...'>` で Feature と Function の 1 層を兼ねる。`use case def` や `SubFunction` への分離は Phase 2 以降に予約し、必要性が顕在化した段階で解禁する。
+    consequences: |-
+      - 良い点: モデルがコンパクトに保たれ、AI 生成の決定論性とダッシュボードの視認性が高まる。
+      - トレードオフ: 機能数が増大した場合に 1 つの `FUNC` に複数シンボルが紐付く状態が増えるため、必要に応じて階層分離へ拡張する。
+  ADR-0002:
+    source_hash: 4c3b2d14
+    title: ADR は .spurolabe/docs/decisions/ 配下の YAML フロントマター付き Markdown とする
+    context: バイブコーディングでは「なぜその設計を選び、代替案を捨てたのか（Why）」がセッションを跨ぐと失われやすい。一方、`.sysml` 側に新しい独自構文を増やすと Core Profile v1 の決定論性と OpenSysML 0.13.0 制約を圧迫する。
+    decision: ADR は `.spurolabe/docs/decisions/NNNN-<slug>.md` に配置し、YAML フロントマター（`id`, `status`, `date`, `superseded_by`, `links`）＋ `Context` / `Decision` / `Consequences` 見出しの Markdown として管理する。フロントマター解析には MIT ライセンスの `PyYAML`（`yaml.safe_load`）を採用し、`deprecated` / `superseded` な履歴 ADR のリンク切れでは CI を落とさず、`accepted` / `proposed` のリンク切れのみ warning 診断とする。
+    consequences: |-
+      - 良い点: `.sysml` 構文を複雑化せずに Why をモデル要素（`REQ-...` / `FUNC-...`）へ紐付けでき、将来の別ドキュメント種別も `.spurolabe/docs/` 配下へ整理できる。
+      - トレードオフ: `PyYAML` 依存が 1 つ増えるが、MIT ライセンスであり Apache-2.0 と適合するため許容する。
+  ADR-0003:
+    source_hash: 87cda61e
+    title: 多言語ボトムアップコード帰属に Tree-sitter を採用しスナップショットはメタデータ専用とする
+    context: 順方向トレーサビリティ（`REQ` -> `FUNC` -> `@func` / `@req`）だけでは、モデル化された機能の外に残った意図しないコード・未モデル化コードを検知できない。システムズエンジニアリング的には未帰属ヘルパーを無検査で放置する穴は許容できない一方、全関数への `@func` 付与は SysML モデルの抽象度を破壊する。また Python 標準 `ast` のみに依存すると TS/React JSX・Rust `impl`・C++ ヘッダ/実装分離へ拡張する際にスキーマが破綻する。さらにオフライン単一 HTML スナップショットでは閲覧時に Python が動かないため、野良コード本文を丸ごと埋め込むとファイル肥大化や不要なコード露出を招く。
+    decision: |-
+      1. **ボトムアップ到達性帰属（`U0`〜`U3`）**: SysML モデルは粗粒度（`FUNC` 単位）を維持しつつ、`@func` 起点の到達性閉包（直接・レキシカル/所有型・クロスファイル推移参照）で実行可能シンボルの 100% 帰属を検査し、未到達のファイル（`U1`）・入口（`U2`）・関数（`U3`）のみを検知する。
+      2. **MIT ライセンスの `tree-sitter` による 5 言語対応**: 言語非依存の `FileSymbolGraph` / `AttributionEngine` の下に `tree-sitter` 公式文法（Python / TypeScript・TSX / JavaScript・JSX / Rust / C++）を採用する（他言語は `FallbackExtractor`）。C++ の複雑なマクロ・テンプレート特殊化は保守的マッチ＋監査付き `@spurolabe-ignore: <reason>` / `@spurolabe-ignore-file: <reason>`（理由空欄は `U0_IGNORE_MISSING_REASON` 警告で無効）で扱う。
+      3. **メタデータ専用 Snapshot ＋ Live プレビュー ＋ Phase 2 予約枠**: Common IR v0.2.0 とオフライン HTML スナップショットにはメタデータ（`metrics`, `findings[]`, `ignored[]`, `file_func_map`, `diff.code_attribution`）のみ格納し、Live ダッシュボード（`spurolabe dashboard`）では `GET /api/source` で本文を遅延取得する。また `code_attribution.dynamic_coverage` および `findings[].dynamic_coverage` を将来の `@req` 動的カバレッジ連携（Cobertura XML / LCOV）向けに予約する。
+    consequences: |-
+      - 良い点: SysML の抽象度を保ったまま Python / TS・TSX / JS・JSX / Rust / C++ の 100% ボトムアップ説明責任を達成でき、`file_func_map` を `spurolabe impact` の推移的追跡にも再利用できる。HTML スナップショットは軽量で共有しやすく、追加依存もすべて MIT ライセンスで Apache-2.0 と適合する。
+      - トレードオフ: ランタイム依存に `tree-sitter*` のネイティブ prebuilt wheel が加わるほか、動的ディスパッチや重い C++ プリプロセッサ生成コードは理由付き `@spurolabe-ignore` での明示補完が必要になる。
+
+actors:
+  SpurolabeSystem::AiCodingAgent:
+    source_hash: 38f20171
+    name: AIコーディングエージェント
+    description: モデル・コードタグの更新と検証ゲートの実行を行う AI アシスタント。
+  SpurolabeSystem::CiPipeline:
+    source_hash: 3f5bc10c
+    name: CIパイプライン
+    description: プルリクエスト上でトレーサビリティと退行ゲートを自動検証する CI ランナー。
+  SpurolabeSystem::Developer:
+    source_hash: f00cb9af
+    name: 開発者
+    description: ローカル環境で Spurolabe の設定・検証・探索を行うソフトウェアエンジニア。
+  SpurolabeSystem::Reviewer:
+    source_hash: 0abaa594
+    name: レビュアー
+    description: スナップショット・AI 推定ドラフト・変更影響を確認するテックリードやレビュー担当者。
+
+use_cases:
+  UC-CLI-0001:
+    source_hash: ed47e6dc
+    title: ワークスペース初期導入・構成発見
+    description: .spurolabe/ 設定・スターターモデル・Agent Skill の初期生成、または既存プロジェクト構成の発見を行う。
+    objective: 最小限の手作業で新規・既存リポジトリへ Spurolabe のトレーサビリティを導入する。
+  UC-CLI-0002:
+    source_hash: 75be0808
+    title: 管理資産・スキルの同期
+    description: ユーザーのモデル・ADR・設定ファイルを保護しつつ、導入済み Agent Skill と管理ファイルを最新化する。
+    objective: Spurolabe 更新後に同梱スキルと管理資産を最新の状態に保つ。
+  UC-CLI-0003:
+    source_hash: e1cf869b
+    title: V&V品質ゲート実行
+    description: ローカルまたは CI で SysML モデル・コードタグ・JUnit 結果・ベースライン退行を検証する。
+    objective: マージ前にトレーサビリティ切れ・テスト失敗・V&V 退行を検出する。
+  UC-CLI-0004:
+    source_hash: e602d434
+    title: 変更影響・What-If分析
+    description: Git 差分や What-If 対象から直接・間接影響、関連ユースケース・ADR・再実行対象テストを算出する。
+    objective: コードやモデルの変更前後でレビュー範囲と再実行テストを正確に特定する。
+  UC-CLI-0005:
+    source_hash: f4d72b4f
+    title: オフラインスナップショット出力
+    description: 検証済みの共通 IR JSON または共有用の自己完結型単一 HTML スナップショットを生成する。
+    objective: サーバー起動不要でオフライン閲覧できるトレーサビリティ証跡を保管・共有する。
+  UC-CLI-0006:
+    source_hash: 9f334c1a
+    title: モデル翻訳ファイル同期
+    description: 多言語モデルのサイドカー YAML 翻訳ファイルを雛形生成し、鮮度を検査する。
+    objective: 正本 .sysml 構造を複製せず多言語のモデルドキュメントを維持する。
+  UC-UI-0001:
+    source_hash: ada93918
+    title: ダッシュボード探索とファイル逆引き
+    description: ローカルダッシュボードを起動し、ユースケース・構成・フロー・要件・ADR・添付ファイル・ファイルを横断確認する。
+    objective: システム構造・設計意図・ファイル逆引きトレーサビリティを単一 UI で把握する。
+  UC-UI-0002:
+    source_hash: 3588467b
+    title: コード帰属・カバレッジ監査
+    description: 未モデル化ファイル/エントリポイント/関数、監査済み除外宣言、動的ラインカバレッジを確認する。
+    objective: 未モデル化または未実行の実装コードがトレーサビリティ検査をすり抜けるのを防ぐ。
+  UC-UI-0003:
+    source_hash: 84835b15
+    title: AI推定ドラフトのレビュー
+    description: 人間確認待ちの AI 推定モデル要素を特定し、ベースライン Diff で確定遷移を追跡する。
+    objective: AI が生成したモデル上の仮説が人間によって明示的に確認されるようにする。

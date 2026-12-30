@@ -1,0 +1,203 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      include_multi_os:
+        description: "Also run macOS and Windows verification jobs"
+        type: boolean
+        default: false
+
+# Follow least-privilege defaults for CI runs.
+permissions:
+  contents: read
+
+# Cancel older redundant runs when new commits arrive on the same ref/PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-python:
+    name: Lint & Format (Python / Ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ruff lint check
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: "check --output-format=github"
+
+      - name: Ruff format check
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: "format --check --diff"
+
+  frontend:
+    name: Frontend Lint, Test & Build (Node 26)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Lint frontend
+        run: npm --prefix frontend run lint
+
+      - name: Check frontend formatting
+        run: npm --prefix frontend run format:check
+
+      - name: Run frontend tests
+        run: npm --prefix frontend run test -- --reporter=default --reporter=junit --outputFile=../.spurolabe/reports/junit/vitest.xml
+
+      # Static dashboard assets and snapshot index.html are gitignored, so build once here
+      # and share them with downstream Python/packaging jobs (which run without Node.js).
+      - name: Build frontend static and snapshot assets
+        run: npm --prefix frontend run build:all
+
+      - name: Upload built frontend assets and JUnit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-assets
+          retention-days: 1
+          # Include hidden .spurolabe/ directory so vitest.xml is uploaded.
+          include-hidden-files: true
+          path: |
+            src/spurolabe/dashboard/static
+            src/spurolabe/templates/snapshot
+            .spurolabe/reports/junit/vitest.xml
+
+  test-and-package:
+    name: Test & Package (ubuntu-latest, Python ${{ matrix.python-version }})
+    needs: frontend
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Match requires-python >=3.11 and declared classifiers (3.11, 3.12, 3.13).
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built frontend assets and Vitest JUnit report
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-assets
+          path: .
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # Cache the sysml-grpc binary downloaded automatically by opensysml on first run.
+      - name: Cache opensysml sysml-grpc binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.opensysml/bin
+          key: ${{ runner.os }}-${{ runner.arch }}-opensysml-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-opensysml-
+
+      - name: Install Python package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Type-check Python (Pyright)
+        run: pyright
+
+      - name: Run Python test suite
+        run: pytest -v --junitxml=.spurolabe/reports/junit/pytest.xml
+
+      # Run Spurolabe's own V&V check (dogfooding) against pytest.xml + vitest.xml.
+      - name: Run Spurolabe self-check (dogfooding)
+        run: spurolabe check
+
+      # Verify runtime dependency licenses (Python & npm) and built license notice synchronization.
+      - name: Check third-party licenses and notice synchronization
+        run: python scripts/check_licenses.py
+
+      # Build the wheel, inspect contents/licenses, and smoke-test in a clean venv without Node.js.
+      - name: Build, inspect, and smoke-test wheel
+        run: python scripts/verify_wheel.py --smoke-test
+
+  test-and-package-multi-os:
+    name: Test & Package (${{ matrix.os }}, Python 3.13)
+    needs: frontend
+    # Manual opt-in while private to avoid macOS/Windows minute multipliers;
+    # remove this `if:` line after making the repository public for automatic multi-OS CI.
+    if: github.event_name == 'workflow_dispatch' && inputs.include_multi_os
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built frontend assets and Vitest JUnit report
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-assets
+          path: .
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # Cache the sysml-grpc binary downloaded automatically by opensysml on first run.
+      - name: Cache opensysml sysml-grpc binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.opensysml/bin
+          key: ${{ runner.os }}-${{ runner.arch }}-opensysml-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-opensysml-
+
+      - name: Install Python package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Type-check Python (Pyright)
+        run: pyright
+
+      - name: Run Python test suite
+        run: pytest -v --junitxml=.spurolabe/reports/junit/pytest.xml
+
+      # Run Spurolabe's own V&V check (dogfooding) against pytest.xml + vitest.xml.
+      - name: Run Spurolabe self-check (dogfooding)
+        run: spurolabe check
+
+      # Verify runtime dependency licenses (Python & npm) and built license notice synchronization.
+      - name: Check third-party licenses and notice synchronization
+        run: python scripts/check_licenses.py
+
+      # Build the wheel, inspect contents/licenses, and smoke-test in a clean venv without Node.js.
+      - name: Build, inspect, and smoke-test wheel
+        run: python scripts/verify_wheel.py --smoke-test

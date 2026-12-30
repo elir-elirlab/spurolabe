@@ -1,0 +1,23 @@
+{
+  "req_id": "REQ-MOD-0006",
+  "attachments": [
+    {
+      "path": ".spurolabe/attachments/REQ-MOD-0006/attachment-spec.md",
+      "name": "attachment-spec.md",
+      "label": "添付ファイル機能 設計メモ",
+      "kind": "markdown",
+      "media_type": "text/markdown",
+      "size_bytes": 1240,
+      "exists": true
+    },
+    {
+      "path": ".spurolabe/attachments/REQ-MOD-0006/ir-attachment-sample.json",
+      "name": "ir-attachment-sample.json",
+      "label": "IR添付メタデータJSONサンプル",
+      "kind": "json",
+      "media_type": "application/json",
+      "size_bytes": 540,
+      "exists": true
+    }
+  ]
+}

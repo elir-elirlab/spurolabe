@@ -1,0 +1,54 @@
+name: Ontology / SysML v2 Proposal
+description: Propose changes to Spurolabe's metamodel, ontology linter rules (M1–M4), or SysML v2 construct support.
+title: "[Modeling]: "
+labels: ["modeling", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for proposing a modeling change! Per **Tier 1** in `CONTRIBUTING.md`, ontology, metamodel, and new SysML v2 construct changes must fit Spurolabe's ontology (`src/spurolabe/templates/init/references/modeling-rules.md`) without contradictions.
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Modeling Scope
+      options:
+        - New SysML v2 construct support
+        - Metamodel / Common IR change
+        - Ontology Linter rule (M1–M4 or new rule)
+        - Core Profile / Extension (Ext-A/B/C) refinement
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case & Gap in Current Profile
+      description: What cannot be modeled cleanly with the current Core Profile or extensions (Ext-A/B/C)?
+    validations:
+      required: true
+
+  - type: textarea
+    id: sysml_example
+    attributes:
+      label: Minimal SysML v2 Example
+      description: Provide a short `.sysml` snippet illustrating the proposed syntax and usage.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: ontology_fit
+    attributes:
+      label: Ontology & Compatibility Check
+      description: Explain how this fits Usage-only IDs (`MR-01` / `M1`), `M1`–`M4` rules, open-world compatibility, and Common IR v0.2.0 (or note any breaking changes).
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_ux
+    attributes:
+      label: Expected `spurolabe check` / Dashboard Behavior (optional)
+      description: How should diagnostics, traceability links, or dashboard views represent this element?
+    validations:
+      required: false

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.018">
+  <testsuite name="tests/web_client.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="0.018">
+    <testcase classname="tests/web_client.test.tsx" name="WebClient &gt; renders task board with status badges" time="0.010" />
+    <testcase classname="tests/web_client.test.tsx" name="WebClient &gt; renders reminder delivery banner" time="0.008" />
+  </testsuite>
+</testsuites>
