@@ -27,7 +27,7 @@ Spurolabe (`spurolabe`) is a system visualization and traceability tool that rec
   - `components/`, `i18n/`, `types/`, `utils/`, `App.tsx`, `App.test.tsx`, `index.css`
 - `tests/` : `pytest` test suite and polyglot sample app `tests/fixtures/task_app/`
 - `.spurolabe/` : Dogfooding configuration, model, and reports for Spurolabe itself
-- `.github/workflows/ci.yml` : Python (`3.11` / `3.13`) & Node.js `26` CI and wheel verification workflow
+- `.github/workflows/ci.yml` : Python (`3.11`–`3.15`) & Node.js `26` CI and wheel verification workflow
 
 ### Do Not Edit Built Assets Directly
 The directories below contain `.gitignore`d build outputs. **Never edit files inside them directly** — always modify `frontend/src/` and regenerate via `npm --prefix frontend run build:all`:
