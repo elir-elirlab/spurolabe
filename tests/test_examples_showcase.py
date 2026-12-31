@@ -11,7 +11,12 @@ from typer.testing import CliRunner
 from spurolabe.cli import app
 from spurolabe.config import load_config
 from spurolabe.dashboard import create_app
-from spurolabe.model import count_inferred_elements, load_baseline_ir, validate_ir
+from spurolabe.model import (
+    CommentCodeScanner,
+    count_inferred_elements,
+    load_baseline_ir,
+    validate_ir,
+)
 from spurolabe.service import AnalysisOptions, run_analysis
 from spurolabe.workspace_sync import inspect_workspace_sync
 
@@ -213,3 +218,35 @@ def test_examples_task_app_dashboard_api_accepts_cwd_relative_baseline(monkeypat
     assert validate_ir(ir) == []
     assert ir["diff"] is not None
     assert "REQ-NTF-0001" in ir["diff"]["requirements"]["added"]
+
+
+# @req REQ-MOD-0002
+def test_root_dogfooding_config_excludes_examples_directory() -> None:
+    """Root dogfooding scan must ignore examples/ even with repo-wide test_paths globs.
+
+    Glob patterns such as '**/*.test.*' walk from the repository root, so without
+    excluding 'examples', files like examples/task_app/tests/web_client.test.tsx
+    get picked up and their @req IDs (REQ-UI-0001, REQ-UI-0003) collide with
+    Spurolabe's own model requirements.
+    """
+    # Confirm the colliding example test file exists so this test cannot pass vacuously.
+    assert (EXAMPLE_ROOT / "tests" / "web_client.test.tsx").is_file()
+
+    config = load_config(REPO_ROOT)
+    assert "examples" in config.exclude
+
+    scan_result = CommentCodeScanner().scan(
+        REPO_ROOT,
+        src_paths=config.src_paths,
+        test_paths=config.test_paths,
+        exclude=config.exclude,
+        valid_func_ids=set(),
+        valid_req_ids={"REQ-UI-0001", "REQ-UI-0003"},
+    )
+
+    assert not any(entry["path"].startswith("examples/") for entry in scan_result.scanned_files)
+    assert not any(test.file.startswith("examples/") for test in scan_result.scanned_tests)
+    assert not any(link["file"].startswith("examples/") for link in scan_result.impl_links)
+    assert not any(
+        orphan["file"].startswith("examples/") for orphan in scan_result.orphan_code_links
+    )
