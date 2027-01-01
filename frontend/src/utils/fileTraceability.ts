@@ -12,23 +12,13 @@ import type {
   IRWorkspaceFileIgnoreReason,
   IRWorkspaceFileRole,
 } from '../types/ir'
-import type { Selection } from '../types/selection'
 import { buildFallbackArchitecture } from './irFormat'
 
 export type FileTraceRole = IRWorkspaceFileRole
-export type FileTraceStatus = 'direct' | 'transitive' | 'unlinked' | 'ignored' | 'asset'
+export type FileTraceStatus = 'direct' | 'transitive' | 'partial' | 'unlinked' | 'ignored' | 'asset'
 export type FileTraceSelection = { kind: 'file'; path: string } | { kind: 'dir'; path: string }
 export type FileTraceViewMode = 'hierarchy' | 'flat'
 export type FuncAttributionKind = 'direct' | 'transitive'
-
-export interface FileModelElementSummary {
-  kind: 'component' | 'function' | 'requirement' | 'behavior' | 'activity'
-  id: string
-  code?: string
-  title: string
-  line: number
-  selection: Selection
-}
 
 export interface WorkspaceFileRecord {
   path: string
@@ -38,19 +28,17 @@ export interface WorkspaceFileRecord {
   transitiveFuncIds: string[]
   implLinks: IRImplLink[]
   testCases: IRTestCase[]
-  decisions: IRDesignDecision[]
-  attachmentReqIds: string[]
   orphanLinks: IROrphanCodeLink[]
   findings: IRCodeAttributionFinding[]
   ignoredEntries: IRCodeAttributionIgnored[]
   ignoreReason: IRWorkspaceFileIgnoreReason | null
-  modelElements: FileModelElementSummary[]
 }
 
 export interface DirectoryTraceStats {
   total: number
   direct: number
   transitive: number
+  partial: number
   unlinked: number
   ignored: number
   asset: number
@@ -119,6 +107,7 @@ export interface FileTraceLookupResult {
   targetFile: WorkspaceFileRecord | null
   targetFiles: WorkspaceFileRecord[]
   dirStats: DirectoryTraceStats | null
+  partialFiles: WorkspaceFileRecord[]
   unlinkedFiles: WorkspaceFileRecord[]
   branches: TraceComponentBranch[]
   unassignedFunctions: TraceFunctionEntry[]
@@ -137,9 +126,6 @@ const ROLE_PRIORITY: Record<FileTraceRole, number> = {
   asset: 0,
   impl: 1,
   test: 2,
-  attachment: 3,
-  decision: 4,
-  model: 5,
 }
 
 const ID_SPLIT_RE = /^((?:REQ|FUNC)-[A-Z][A-Z0-9]{1,7}|ADR)-(\d+)$/
@@ -184,7 +170,7 @@ function collectAncestors(
 }
 
 function emptyDirStats(): DirectoryTraceStats {
-  return { total: 0, direct: 0, transitive: 0, unlinked: 0, ignored: 0, asset: 0 }
+  return { total: 0, direct: 0, transitive: 0, partial: 0, unlinked: 0, ignored: 0, asset: 0 }
 }
 
 /**
@@ -198,12 +184,9 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
   const implLinksByFile = new Map<string, IRImplLink[]>()
   const transitiveFuncsByFile = new Map<string, Set<string>>()
   const testsByFile = new Map<string, IRTestCase[]>()
-  const decisionsByFile = new Map<string, IRDesignDecision[]>()
-  const attachmentReqsByFile = new Map<string, Set<string>>()
   const orphansByFile = new Map<string, IROrphanCodeLink[]>()
   const findingsByFile = new Map<string, IRCodeAttributionFinding[]>()
   const ignoredEntriesByFile = new Map<string, IRCodeAttributionIgnored[]>()
-  const modelElementsByFile = new Map<string, FileModelElementSummary[]>()
 
   const registerFile = (rawPath: string, role: FileTraceRole): string | null => {
     const norm = normalizeTracePath(rawPath)
@@ -225,41 +208,8 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
     }
   }
 
-  // 2. Always merge model files and element locations from the IR.
-  for (const modelFile of ir.toolchain.model_files) {
-    registerFile(modelFile, 'model')
-  }
-
-  const pushModelElement = (rawFile: string, elem: FileModelElementSummary) => {
-    const norm = registerFile(rawFile, 'model')
-    if (!norm) {
-      return
-    }
-    const list = modelElementsByFile.get(norm) ?? []
-    if (!list.some((item) => item.kind === elem.kind && item.id === elem.id)) {
-      list.push(elem)
-      modelElementsByFile.set(norm, list)
-    }
-  }
-
-  for (const node of ir.architecture.nodes) {
-    pushModelElement(node.location.file, {
-      kind: 'component',
-      id: node.id,
-      title: node.name,
-      line: node.location.line,
-      selection: { kind: 'component', partId: node.id },
-    })
-  }
+  // 2. Always merge implementation links from IR functions (supports legacy IR without workspace_files).
   for (const fn of ir.functions) {
-    pushModelElement(fn.location.file, {
-      kind: 'function',
-      id: fn.func_id,
-      code: fn.func_id,
-      title: fn.title,
-      line: fn.location.line,
-      selection: { kind: 'feature', funcId: fn.func_id },
-    })
     for (const link of fn.impl_links) {
       const norm = registerFile(link.file, 'impl')
       if (!norm) {
@@ -270,57 +220,8 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
       implLinksByFile.set(norm, list)
     }
   }
-  for (const req of ir.requirements) {
-    pushModelElement(req.location.file, {
-      kind: 'requirement',
-      id: req.req_id,
-      code: req.req_id,
-      title: req.title,
-      line: req.location.line,
-      selection: { kind: 'requirement', reqId: req.req_id },
-    })
-    for (const att of req.attachments ?? []) {
-      if (!att.exists) {
-        continue
-      }
-      const norm = registerFile(att.path, 'attachment')
-      if (!norm) {
-        continue
-      }
-      const set = attachmentReqsByFile.get(norm) ?? new Set<string>()
-      set.add(req.req_id)
-      attachmentReqsByFile.set(norm, set)
-    }
-  }
-  for (const beh of ir.behaviors) {
-    const firstState = beh.states[0]
-    if (!firstState) {
-      continue
-    }
-    pushModelElement(firstState.location.file, {
-      kind: 'behavior',
-      id: beh.id,
-      title: beh.qname.split('::').pop() ?? beh.qname,
-      line: firstState.location.line,
-      selection: { kind: 'state', machineId: beh.id, stateId: firstState.id },
-    })
-  }
-  for (const act of ir.activities) {
-    const loc = act.location
-    const firstNode = act.nodes[0]
-    if (!loc || !firstNode) {
-      continue
-    }
-    pushModelElement(loc.file, {
-      kind: 'activity',
-      id: act.id,
-      title: act.name,
-      line: loc.line,
-      selection: { kind: 'activityNode', activityId: act.id, nodeId: firstNode.id },
-    })
-  }
 
-  // 3. Test cases, decisions, and orphan tags.
+  // 3. Test cases and orphan tags.
   for (const tc of ir.test_cases) {
     const norm = registerFile(tc.file, 'test')
     if (!norm) {
@@ -329,16 +230,6 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
     const list = testsByFile.get(norm) ?? []
     list.push(tc)
     testsByFile.set(norm, list)
-  }
-
-  for (const dec of ir.decisions) {
-    const norm = registerFile(dec.file, 'decision')
-    if (!norm) {
-      continue
-    }
-    const list = decisionsByFile.get(norm) ?? []
-    list.push(dec)
-    decisionsByFile.set(norm, list)
   }
 
   for (const orphan of ir.orphan_code_links) {
@@ -396,15 +287,13 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
     all: 0,
     impl: 0,
     test: 0,
-    model: 0,
-    decision: 0,
-    attachment: 0,
     asset: 0,
   }
   const statusCounts: Record<'all' | FileTraceStatus, number> = {
     all: 0,
     direct: 0,
     transitive: 0,
+    partial: 0,
     unlinked: 0,
     ignored: 0,
     asset: 0,
@@ -423,10 +312,6 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
     const testCases = (testsByFile.get(path) ?? [])
       .slice()
       .sort((a, b) => a.line - b.line || a.test_id.localeCompare(b.test_id, 'en'))
-    const decisions = (decisionsByFile.get(path) ?? [])
-      .slice()
-      .sort((a, b) => compareNaturalId(a.adr_id, b.adr_id))
-    const attachmentReqIds = Array.from(attachmentReqsByFile.get(path) ?? []).sort(compareNaturalId)
     const orphanLinks = (orphansByFile.get(path) ?? [])
       .slice()
       .sort((a, b) => a.line - b.line || a.tag_id.localeCompare(b.tag_id, 'en'))
@@ -439,20 +324,27 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
     const rawIgnoreReason =
       role === 'impl' || role === 'test' ? (ignoreReasonByPath.get(path) ?? null) : null
     const hasInlineFileIgnore = ignoredEntries.some((item) => item.scope === 'file')
+    const hasUnmodeledFinding = findings.some((f) => f.code !== 'U4_UNCOVERED_BEHAVIOR')
+    const allSymbolsIgnoredLegacy =
+      role === 'impl' &&
+      implLinks.length === 0 &&
+      transitiveFuncIds.length === 0 &&
+      !hasUnmodeledFinding &&
+      ignoredEntries.length > 0
     const ignoreReason: IRWorkspaceFileIgnoreReason | null =
-      rawIgnoreReason ?? (role === 'impl' && hasInlineFileIgnore ? 'inline' : null)
-    const modelElements = (modelElementsByFile.get(path) ?? [])
-      .slice()
-      .sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
+      rawIgnoreReason ??
+      (role === 'impl' && (hasInlineFileIgnore || allSymbolsIgnoredLegacy) ? 'inline' : null)
 
     let traceStatus: FileTraceStatus = 'unlinked'
     if (role === 'asset') {
       traceStatus = 'asset'
     } else if (role === 'impl') {
-      if (implLinks.length > 0) {
-        traceStatus = 'direct'
-      } else if (transitiveFuncIds.length > 0) {
-        traceStatus = 'transitive'
+      if (implLinks.length > 0 || transitiveFuncIds.length > 0) {
+        traceStatus = hasUnmodeledFinding
+          ? 'partial'
+          : implLinks.length > 0
+            ? 'direct'
+            : 'transitive'
       } else if (ignoreReason !== null) {
         traceStatus = 'ignored'
       } else {
@@ -466,16 +358,6 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
       } else {
         traceStatus = 'unlinked'
       }
-    } else if (role === 'model') {
-      traceStatus = modelElements.length > 0 ? 'direct' : 'unlinked'
-    } else if (role === 'decision') {
-      traceStatus = decisions.some(
-        (d) => d.linked_req_ids.length > 0 || d.linked_func_ids.length > 0,
-      )
-        ? 'direct'
-        : 'unlinked'
-    } else if (role === 'attachment') {
-      traceStatus = attachmentReqIds.length > 0 ? 'direct' : 'unlinked'
     }
 
     const record: WorkspaceFileRecord = {
@@ -486,13 +368,10 @@ export function buildWorkspaceFileIndex(ir: CommonIR): WorkspaceFileIndex {
       transitiveFuncIds,
       implLinks,
       testCases,
-      decisions,
-      attachmentReqIds,
       orphanLinks,
       findings,
       ignoredEntries,
       ignoreReason,
-      modelElements,
     }
     files.push(record)
     byPath.set(path, record)
@@ -546,6 +425,8 @@ export function computeTraceLookup(
 
   const dirStats: DirectoryTraceStats | null =
     selection.kind === 'dir' ? (index.dirStats.get(selection.path) ?? emptyDirStats()) : null
+  const partialFiles =
+    selection.kind === 'dir' ? targetFiles.filter((file) => file.traceStatus === 'partial') : []
   const unlinkedFiles =
     selection.kind === 'dir' ? targetFiles.filter((file) => file.traceStatus === 'unlinked') : []
 
@@ -554,7 +435,6 @@ export function computeTraceLookup(
   const matchedFilesByFunc = new Map<string, string[]>()
   const directReqIds = new Set<string>()
   const directTestIds = new Set<string>()
-  const directDecisionIds = new Set<string>()
 
   const markFunc = (funcId: string, kind: FuncAttributionKind, filePath: string) => {
     if (!funcById.has(funcId)) {
@@ -585,29 +465,6 @@ export function computeTraceLookup(
         if (reqById.has(rid)) {
           directReqIds.add(rid)
         }
-      }
-    }
-    for (const dec of file.decisions) {
-      directDecisionIds.add(dec.adr_id)
-      for (const fid of dec.linked_func_ids) {
-        markFunc(fid, 'direct', file.path)
-      }
-      for (const rid of dec.linked_req_ids) {
-        if (reqById.has(rid)) {
-          directReqIds.add(rid)
-        }
-      }
-    }
-    for (const rid of file.attachmentReqIds) {
-      if (reqById.has(rid)) {
-        directReqIds.add(rid)
-      }
-    }
-    for (const elem of file.modelElements) {
-      if (elem.kind === 'function') {
-        markFunc(elem.id, 'direct', file.path)
-      } else if (elem.kind === 'requirement' && reqById.has(elem.id)) {
-        directReqIds.add(elem.id)
       }
     }
   }
@@ -656,11 +513,10 @@ export function computeTraceLookup(
     }
   }
 
-  // Collect decisions directly inside target OR linked to any resolved func/req.
+  // Collect decisions linked to any resolved func/req.
   const decisions = ir.decisions
     .filter(
       (dec) =>
-        directDecisionIds.has(dec.adr_id) ||
         dec.linked_req_ids.some((rid) => directReqIds.has(rid)) ||
         dec.linked_func_ids.some((fid) => directFuncIds.has(fid)),
     )
@@ -800,6 +656,7 @@ export function computeTraceLookup(
     targetFile,
     targetFiles,
     dirStats,
+    partialFiles,
     unlinkedFiles,
     branches,
     unassignedFunctions,

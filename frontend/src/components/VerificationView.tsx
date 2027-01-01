@@ -14,7 +14,7 @@ import {
   STATUS_COLORS,
   summarizeTestCase,
 } from '../utils/irFormat'
-import { isUnmodeledDiagnostic } from '../utils/summaryMetrics'
+import { formatFlooredPercent, isUnmodeledDiagnostic } from '../utils/summaryMetrics'
 import { AttributionKindBadge, AttributionKindIcon } from './AttributionKindBadge'
 import { useEditorLink } from './editorLinkContext'
 import { HighlightedCode } from './HighlightedCode'
@@ -331,7 +331,11 @@ export function VerificationView({
                       : STATUS_COLORS.warn,
               }}
             >
-              {Math.round(codeAttr.metrics.attribution_ratio * 1000) / 10}%
+              {formatFlooredPercent(
+                codeAttr.metrics.attribution_ratio,
+                codeAttr.metrics.unmodeled_symbols,
+              )}
+              %
             </span>
           </div>
 

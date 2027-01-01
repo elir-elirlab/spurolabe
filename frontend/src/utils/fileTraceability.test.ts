@@ -237,8 +237,6 @@ function makeBaseIR(): CommonIR {
       dynamic_coverage: { enabled: false, report_paths: [], summary: null },
     },
     workspace_files: [
-      { path: '.spurolabe/model/system.sysml', role: 'model', ignore_reason: null },
-      { path: '.spurolabe/docs/decisions/0001-service.md', role: 'decision', ignore_reason: null },
       { path: 'src/app/__init__.py', role: 'impl', ignore_reason: 'config' },
       { path: 'src/app/types.py', role: 'impl', ignore_reason: 'no_executable_symbols' },
       { path: 'src/app/styles.css', role: 'asset', ignore_reason: null },
@@ -270,18 +268,75 @@ describe('fileTraceability', () => {
     expect(index.byPath.get('tests/test_service.py')?.traceStatus).toBe('direct')
     expect(index.byPath.get('tests/test_orphan.py')?.traceStatus).toBe('unlinked')
     expect(index.byPath.get('tests/conftest.py')?.traceStatus).toBe('ignored')
-    expect(index.byPath.get('.spurolabe/docs/decisions/0001-service.md')?.traceStatus).toBe(
-      'direct',
-    )
+    expect(index.byPath.has('.spurolabe/model/system.sysml')).toBe(false)
+    expect(index.byPath.has('.spurolabe/docs/decisions/0001-service.md')).toBe(false)
 
     expect(index.dirStats.get('src/app')).toEqual({
       total: 6,
       direct: 1,
       transitive: 1,
+      partial: 0,
       unlinked: 1,
       ignored: 2,
       asset: 1,
     })
+  })
+
+  // @req REQ-UI-0003
+  it('classifies partial impl files for U1-U3 findings, ignores U4-only, and handles all-symbol-ignored fallback', () => {
+    const ir = makeBaseIR()
+    ir.code_attribution!.findings = [
+      {
+        finding_id: 'src/app/service.py::stray_fn',
+        code: 'U3_UNMODELED_FUNCTION',
+        kind: 'function',
+        file: 'src/app/service.py',
+        line: 30,
+        end_line: 35,
+        symbol: 'stray_fn',
+        visibility: 'public',
+        language: 'python',
+        is_changed_in_git: false,
+        dynamic_coverage: null,
+      },
+      {
+        finding_id: 'src/app/helper.py::helper_fn::uncovered',
+        code: 'U4_UNCOVERED_BEHAVIOR',
+        kind: 'uncovered_behavior',
+        file: 'src/app/helper.py',
+        line: 5,
+        end_line: 10,
+        symbol: 'helper_fn',
+        visibility: 'public',
+        language: 'python',
+        is_changed_in_git: false,
+        dynamic_coverage: {
+          status: 'uncovered',
+          hit_lines: 0,
+          total_lines: 4,
+          reaching_func_ids: ['FUNC-APP-0001'],
+          linked_req_ids: ['REQ-APP-0001'],
+        },
+      },
+    ]
+    ir.code_attribution!.ignored = [
+      {
+        file: 'src/app/sym_ignored.py',
+        line: 1,
+        symbol: 'helper_ignored',
+        scope: 'symbol',
+        reason: 'Debug only',
+      },
+    ]
+    const index = buildWorkspaceFileIndex(ir)
+    expect(index.byPath.get('src/app/service.py')?.traceStatus).toBe('partial')
+    expect(index.byPath.get('src/app/helper.py')?.traceStatus).toBe('transitive')
+    expect(index.byPath.get('src/app/sym_ignored.py')?.traceStatus).toBe('ignored')
+    expect(index.byPath.get('src/app/sym_ignored.py')?.ignoreReason).toBe('inline')
+
+    const dirLookup = computeTraceLookup(ir, index, { kind: 'dir', path: 'src/app' })
+    expect(dirLookup.dirStats?.partial).toBe(1)
+    expect(dirLookup.partialFiles.map((f) => f.path)).toEqual(['src/app/service.py'])
   })
 
   // @req REQ-UI-0003
@@ -328,7 +383,8 @@ describe('fileTraceability', () => {
     expect(index.byPath.has('src/app/service.py')).toBe(true)
     expect(index.byPath.has('src/app/helper.py')).toBe(true)
     expect(index.byPath.has('tests/test_service.py')).toBe(true)
-    expect(index.byPath.has('.spurolabe/model/system.sysml')).toBe(true)
+    expect(index.byPath.has('.spurolabe/model/system.sysml')).toBe(false)
+    expect(index.byPath.has('.spurolabe/docs/decisions/0001-service.md')).toBe(false)
     expect(index.byPath.has('src/app/unlinked.py')).toBe(false)
   })
 

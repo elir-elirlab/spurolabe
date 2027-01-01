@@ -90,3 +90,4 @@ class CodeAttributionResult:
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
     file_func_map: dict[str, list[str]] = field(default_factory=dict)
     non_executable_files: list[str] = field(default_factory=list)
+    all_symbols_ignored_files: list[str] = field(default_factory=list)

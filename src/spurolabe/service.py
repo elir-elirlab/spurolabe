@@ -33,16 +33,12 @@ from spurolabe.model.code_scanner import (
     NON_CODE_EXTENSIONS,
     python_comment_lines,
     resolve_root_files,
-    walk_workspace_files,
 )
 
 _WORKSPACE_ROLE_PRIORITY: dict[str, int] = {
     "asset": 0,
     "impl": 1,
     "test": 2,
-    "attachment": 3,
-    "decision": 4,
-    "model": 5,
 }
 
 
@@ -52,27 +48,6 @@ def _normalize_workspace_rel(raw_path: str) -> str:
     while cleaned.startswith("./"):
         cleaned = cleaned[2:]
     return cleaned.lstrip("/")
-
-
-def _collect_dir_files(
-    root: Path,
-    configured_paths: Sequence[str],
-    exclude: Sequence[str],
-    *,
-    suffix_filter: str | None = None,
-) -> list[str]:
-    """Walk configured workspace roots and return sorted, non-excluded repo-relative files."""
-    collected: set[str] = set()
-    for raw_path in configured_paths:
-        candidate = Path(raw_path)
-        if not candidate.is_absolute():
-            candidate = root / candidate
-        candidate = candidate.resolve()
-        for file_path in walk_workspace_files(root, candidate, exclude):
-            if suffix_filter is not None and file_path.suffix.lower() != suffix_filter:
-                continue
-            collected.add(file_path.relative_to(root).as_posix())
-    return sorted(collected)
 
 
 def _has_test_file_ignore_directive(file_path: Path, rel_posix: str) -> bool:
@@ -96,22 +71,18 @@ def _has_test_file_ignore_directive(file_path: Path, rel_posix: str) -> bool:
 def collect_workspace_files(
     root: Path,
     *,
-    model_files: Sequence[str],
-    decision_paths: Sequence[str],
-    attachment_paths: Sequence[str],
     exclude: Sequence[str],
     scanned_files: Sequence[dict[str, str]],
     impl_links: Sequence[dict[str, Any]],
     test_cases: Sequence[dict[str, Any]],
-    decisions: Sequence[dict[str, Any]],
-    attachments_by_req: dict[str, list[dict[str, Any]]],
     orphan_code_links: Sequence[dict[str, Any]],
     code_attribution: dict[str, Any] | None,
     ignore_patterns: Sequence[str],
     src_paths: Sequence[str] = (),
     non_executable_files: Sequence[str] = (),
+    all_symbols_ignored_files: Sequence[str] = (),
 ) -> list[dict[str, Any]]:
-    """Build the deduplicated, role-classified workspace file inventory for Common IR."""
+    """Build the deduplicated, role-classified inventory of source, test, and asset files."""
     role_by_path: dict[str, str] = {}
 
     def register(raw_path: str, role: str) -> None:
@@ -169,24 +140,11 @@ def collect_workspace_files(
             non_executable_set.add(norm_non_exec)
             register(norm_non_exec, "impl")
 
-    # 2. Attachments (all files under attachment_paths plus resolved existing attachments).
-    for rel_path in _collect_dir_files(root, attachment_paths, exclude):
-        register(rel_path, "attachment")
-    for att_list in attachments_by_req.values():
-        for att in att_list:
-            if att.get("exists") and att.get("path"):
-                register(str(att["path"]), "attachment")
-
-    # 3. Decisions (all Markdown files under decision_paths plus parsed ADR records).
-    for rel_path in _collect_dir_files(root, decision_paths, exclude, suffix_filter=".md"):
-        register(rel_path, "decision")
-    for dec in decisions:
-        if dec.get("file"):
-            register(str(dec["file"]), "decision")
-
-    # 4. Model files (highest precedence).
-    for model_file in model_files:
-        register(str(model_file), "model")
+    for raw_sym_ignored in all_symbols_ignored_files:
+        norm_sym_ignored = _normalize_workspace_rel(str(raw_sym_ignored))
+        if norm_sym_ignored:
+            register(norm_sym_ignored, "impl")
+            file_ignored_set.add(norm_sym_ignored)
 
     entries: list[dict[str, Any]] = []
     for path in sorted(role_by_path.keys()):
@@ -413,20 +371,16 @@ def run_analysis(
 
     workspace_files = collect_workspace_files(
         root,
-        model_files=extracted.model_files,
-        decision_paths=config.decision_paths,
-        attachment_paths=config.attachment_paths,
         exclude=config.exclude,
         scanned_files=scan_result.scanned_files,
         impl_links=scan_result.impl_links,
         test_cases=match_result.test_cases,
-        decisions=decision_result.decisions,
-        attachments_by_req=attachment_result.attachments_by_req,
         orphan_code_links=scan_result.orphan_code_links,
         code_attribution=attribution_result.payload,
         ignore_patterns=effective_attr_cfg.ignore,
         src_paths=effective_src_paths,
         non_executable_files=attribution_result.non_executable_files,
+        all_symbols_ignored_files=attribution_result.all_symbols_ignored_files,
     )
 
     ir = build_ir(

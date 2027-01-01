@@ -473,7 +473,7 @@ export function SummaryView({
                   <span
                     className="stacked-seg"
                     style={{
-                      width: `${(metrics.ignoredOverridesCount / metrics.totalExecutableSymbols) * 100}%`,
+                      width: `${(metrics.ignoredSymbolsCount / metrics.totalExecutableSymbols) * 100}%`,
                       backgroundColor: 'var(--text-muted)',
                     }}
                   />
@@ -485,7 +485,7 @@ export function SummaryView({
                           0,
                           metrics.totalExecutableSymbols -
                             metrics.attributedSymbolsCount -
-                            metrics.ignoredOverridesCount,
+                            metrics.ignoredSymbolsCount,
                         ) /
                           metrics.totalExecutableSymbols) *
                         100

@@ -4,6 +4,7 @@ import {
   buildComponentHealthCards,
   buildNextActions,
   computeDevelopmentHealth,
+  formatFlooredPercent,
 } from './summaryMetrics'
 
 function makeRequirement(overrides: Partial<IRRequirement>): IRRequirement {
@@ -453,6 +454,7 @@ describe('summaryMetrics helpers', () => {
     expect(metrics.totalExecutableSymbols).toBe(20)
     expect(metrics.unmodeledFindingsCount).toBe(1)
     expect(metrics.unmodeledEntrypointsCount).toBe(1)
+    expect(metrics.ignoredSymbolsCount).toBe(1)
     expect(metrics.ignoredOverridesCount).toBe(1)
     // U2 is deduplicated from generic warningDiagnosticsCount; U0 remains counted.
     expect(metrics.warningDiagnosticsCount).toBe(1)
@@ -573,5 +575,15 @@ describe('summaryMetrics helpers', () => {
     ir.code_attribution.policy.coverage_enforcement = 'fail'
     const failAction = buildNextActions(ir).find((a) => a.kind === 'uncovered_behavior')
     expect(failAction?.priority).toBe('P0')
+  })
+
+  // @req REQ-MOD-0017
+  it('floors attribution percentages without IEEE 754 drift and caps below 100 when unmodeled remain', () => {
+    expect(formatFlooredPercent(0.6666, 1)).toBe(66.6)
+    expect(formatFlooredPercent(0.29, 1)).toBe(29)
+    expect(formatFlooredPercent(0.58, 1)).toBe(58)
+    expect(formatFlooredPercent(0.9999, 1)).toBe(99.9)
+    expect(formatFlooredPercent(1.0, 1)).toBe(99.9)
+    expect(formatFlooredPercent(1.0, 0)).toBe(100)
   })
 })

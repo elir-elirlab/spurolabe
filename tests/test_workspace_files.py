@@ -30,7 +30,7 @@ def _minimal_extract() -> ModelExtractResult:
 
 # @req REQ-UI-0003
 def test_workspace_files_collects_untagged_and_marks_ignored(tmp_path: Path) -> None:
-    """Inventory includes untagged impl/test/ADR/attachment files and marks ignored impl files."""
+    """Inventory includes impl/test/asset files, excludes .spurolabe metadata, and marks ignores."""
     # Model file
     model_file = tmp_path / ".spurolabe" / "model" / "system.sysml"
     model_file.parent.mkdir(parents=True)
@@ -96,15 +96,10 @@ def test_workspace_files_collects_untagged_and_marks_ignored(tmp_path: Path) -> 
 
     workspace_files = collect_workspace_files(
         tmp_path,
-        model_files=[".spurolabe/model/system.sysml"],
-        decision_paths=[".spurolabe/docs/decisions"],
-        attachment_paths=[".spurolabe/attachments"],
         exclude=cfg.exclude,
         scanned_files=scan_result.scanned_files,
         impl_links=scan_result.impl_links,
         test_cases=[],
-        decisions=[],
-        attachments_by_req={},
         orphan_code_links=scan_result.orphan_code_links,
         code_attribution={
             "ignored": [
@@ -120,26 +115,15 @@ def test_workspace_files_collects_untagged_and_marks_ignored(tmp_path: Path) -> 
         ignore_patterns=cfg.code_attribution.ignore,
         src_paths=["src"],
         non_executable_files=["src/types.py"],
+        all_symbols_ignored_files=["src/all_sym_ignored.py"],
     )
 
     by_path = {entry["path"]: entry for entry in workspace_files}
     assert "src/skip_dir/ignored_by_exclude.py" not in by_path
     assert "src/cache.pyc" not in by_path
-    assert by_path[".spurolabe/model/system.sysml"] == {
-        "path": ".spurolabe/model/system.sysml",
-        "role": "model",
-        "ignore_reason": None,
-    }
-    assert by_path[".spurolabe/docs/decisions/0001-note.md"] == {
-        "path": ".spurolabe/docs/decisions/0001-note.md",
-        "role": "decision",
-        "ignore_reason": None,
-    }
-    assert by_path[".spurolabe/attachments/diagram.png"] == {
-        "path": ".spurolabe/attachments/diagram.png",
-        "role": "attachment",
-        "ignore_reason": None,
-    }
+    assert ".spurolabe/model/system.sysml" not in by_path
+    assert ".spurolabe/docs/decisions/0001-note.md" not in by_path
+    assert ".spurolabe/attachments/diagram.png" not in by_path
     assert by_path["src/styles.css"] == {
         "path": "src/styles.css",
         "role": "asset",
@@ -169,6 +153,11 @@ def test_workspace_files_collects_untagged_and_marks_ignored(tmp_path: Path) -> 
         "path": "src/types.py",
         "role": "impl",
         "ignore_reason": "no_executable_symbols",
+    }
+    assert by_path["src/all_sym_ignored.py"] == {
+        "path": "src/all_sym_ignored.py",
+        "role": "impl",
+        "ignore_reason": "inline",
     }
     assert by_path["tests/test_tagged.py"] == {
         "path": "tests/test_tagged.py",

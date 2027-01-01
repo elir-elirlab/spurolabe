@@ -21,7 +21,6 @@ import {
   loadFilesSidebarWidth,
   MIN_FILES_SIDEBAR_WIDTH,
   saveFilesSidebarWidth,
-  type FileModelElementSummary,
   type FileTraceRole,
   type FileTraceSelection,
   type FileTraceStatus,
@@ -47,32 +46,25 @@ type RoleFilter = 'all' | FileTraceRole
 type TraceableStatus = Exclude<FileTraceStatus, 'asset'>
 type StatusFilter = 'all' | TraceableStatus
 
-const ROLE_FILTER_ORDER: FileTraceRole[] = [
-  'impl',
-  'test',
-  'model',
-  'decision',
-  'attachment',
-  'asset',
+const ROLE_FILTER_ORDER: FileTraceRole[] = ['impl', 'test', 'asset']
+const STATUS_FILTER_ORDER: TraceableStatus[] = [
+  'direct',
+  'transitive',
+  'partial',
+  'unlinked',
+  'ignored',
 ]
-const STATUS_FILTER_ORDER: TraceableStatus[] = ['direct', 'transitive', 'unlinked', 'ignored']
 
 const ROLE_FILTER_KEYS: Record<RoleFilter, MessageKey> = {
   all: 'files.roleAll',
   impl: 'files.roleImpl',
   test: 'files.roleTest',
-  model: 'files.roleModel',
-  decision: 'files.roleDecision',
-  attachment: 'files.roleAttachment',
   asset: 'files.roleAsset',
 }
 
 const ROLE_BADGE_KEYS: Record<FileTraceRole, MessageKey> = {
   impl: 'files.roleBadgeImpl',
   test: 'files.roleBadgeTest',
-  model: 'files.roleBadgeModel',
-  decision: 'files.roleBadgeDecision',
-  attachment: 'files.roleBadgeAttachment',
   asset: 'files.roleBadgeAsset',
 }
 
@@ -80,6 +72,7 @@ const STATUS_FILTER_KEYS: Record<StatusFilter, MessageKey> = {
   all: 'files.statusAll',
   direct: 'files.statusDirect',
   transitive: 'files.statusTransitive',
+  partial: 'files.statusPartial',
   unlinked: 'files.statusUnlinked',
   ignored: 'files.statusIgnored',
 }
@@ -87,6 +80,7 @@ const STATUS_FILTER_KEYS: Record<StatusFilter, MessageKey> = {
 const STATUS_BADGE_KEYS: Record<FileTraceStatus, MessageKey> = {
   direct: 'files.statusBadgeDirect',
   transitive: 'files.statusBadgeTransitive',
+  partial: 'files.statusBadgePartial',
   unlinked: 'files.statusBadgeUnlinked',
   ignored: 'files.statusBadgeIgnored',
   asset: 'files.statusBadgeAsset',
@@ -95,17 +89,10 @@ const STATUS_BADGE_KEYS: Record<FileTraceStatus, MessageKey> = {
 const STATUS_TOOLTIP_KEYS: Record<FileTraceStatus, MessageKey> = {
   direct: 'files.statusTooltipDirect',
   transitive: 'files.statusTooltipTransitive',
+  partial: 'files.statusTooltipPartial',
   unlinked: 'files.statusTooltipUnlinked',
   ignored: 'files.statusTooltipIgnored',
   asset: 'files.statusTooltipAsset',
-}
-
-const MODEL_KIND_KEYS: Record<FileModelElementSummary['kind'], MessageKey> = {
-  component: 'files.modelKindComponent',
-  function: 'files.modelKindFunction',
-  requirement: 'files.modelKindRequirement',
-  behavior: 'files.modelKindBehavior',
-  activity: 'files.modelKindActivity',
 }
 
 function ChevronIcon({ open }: { open: boolean }) {
@@ -200,8 +187,10 @@ function FileExplorerNodes({
           const stats = index.dirStats.get(node.path)
           const linkedCount = stats ? stats.direct + stats.transitive : 0
           // Exclude non-code assets and intentionally ignored files from the directory ratio.
-          const trackableCount = stats ? stats.direct + stats.transitive + stats.unlinked : 0
-          const hasUnlinked = (stats?.unlinked ?? 0) > 0
+          const trackableCount = stats
+            ? stats.direct + stats.transitive + stats.partial + stats.unlinked
+            : 0
+          const hasUnlinked = (stats?.unlinked ?? 0) + (stats?.partial ?? 0) > 0
 
           return (
             <li key={`dir:${node.path}`} className="file-tree-item">
@@ -487,10 +476,6 @@ function FileTagsSection({
     () => new Map(ir.functions.map((fn) => [fn.func_id, fn])),
     [ir.functions],
   )
-  const reqById = useMemo(
-    () => new Map(ir.requirements.map((req) => [req.req_id, req])),
-    [ir.requirements],
-  )
 
   const fileLevelIgnore = file.ignoredEntries.find((item) => item.scope === 'file') ?? null
 
@@ -677,113 +662,6 @@ function FileTagsSection({
       {file.role === 'asset' && (
         <div className="files-section-stack">
           <div className="info-banner impact-banner">{t(locale, 'files.assetNotice')}</div>
-        </div>
-      )}
-
-      {file.role === 'model' && (
-        <div className="files-section-stack">
-          {file.modelElements.length > 0 ? (
-            <div className="files-subblock">
-              <span className="impact-group-label">
-                {t(locale, 'files.modelElementsTitle', { count: file.modelElements.length })}
-              </span>
-              <ul className="files-tag-list">
-                {file.modelElements.map((elem) => (
-                  <li key={`${elem.kind}:${elem.id}`} className="files-tag-item">
-                    <code className="files-line-badge">L{elem.line}</code>
-                    <span className="meta-chip">{t(locale, MODEL_KIND_KEYS[elem.kind])}</span>
-                    <button
-                      type="button"
-                      className="inline-link-pill"
-                      onClick={() => onSelect(elem.selection)}
-                    >
-                      {elem.code ? `${elem.code} · ${elem.title}` : elem.title}
-                    </button>
-                    <a
-                      className="vscode-link files-tag-editor-link"
-                      href={buildUri(ir.workspace_root, file.path, elem.line)}
-                    >
-                      {t(locale, 'snippet.openEditor', { editor: editorLabel })}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="muted">{t(locale, 'files.unlinkedModelNotice')}</p>
-          )}
-        </div>
-      )}
-
-      {file.role === 'decision' && (
-        <div className="files-section-stack">
-          {file.decisions.length > 0 ? (
-            <div className="files-subblock">
-              <span className="impact-group-label">
-                {t(locale, 'files.decisionsInFileTitle', { count: file.decisions.length })}
-              </span>
-              <ul className="impact-decision-list">
-                {file.decisions.map((adr) => {
-                  const statusColor = DECISION_STATUS_COLORS[adr.status]
-                  return (
-                    <li key={adr.adr_id}>
-                      <button
-                        type="button"
-                        className="decision-link-card"
-                        onClick={() => onSelect({ kind: 'decision', adrId: adr.adr_id })}
-                      >
-                        <span className="decision-link-head">
-                          <code>{adr.adr_id}</code>
-                          <span
-                            className="status-pill compact"
-                            style={{ borderColor: statusColor, color: statusColor }}
-                          >
-                            {t(locale, `decisionStatus.${adr.status}` as MessageKey)}
-                          </span>
-                          <strong className="decision-link-title">{adr.title}</strong>
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ) : null}
-          {file.traceStatus === 'unlinked' && (
-            <p className="muted">{t(locale, 'files.unlinkedDecisionNotice')}</p>
-          )}
-        </div>
-      )}
-
-      {file.role === 'attachment' && (
-        <div className="files-section-stack">
-          {file.attachmentReqIds.length > 0 ? (
-            <div className="files-subblock">
-              <span className="impact-group-label">
-                {t(locale, 'files.attachmentsInFileTitle', {
-                  count: file.attachmentReqIds.length,
-                })}
-              </span>
-              <div className="pill-list">
-                {file.attachmentReqIds.map((rid) => {
-                  const req = reqById.get(rid)
-                  return (
-                    <button
-                      key={rid}
-                      type="button"
-                      className="inline-link-pill"
-                      onClick={() => onSelect({ kind: 'requirement', reqId: rid })}
-                    >
-                      {rid}
-                      {req ? ` · ${req.title}` : ''}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          ) : (
-            <p className="muted">{t(locale, 'files.unlinkedAttachmentNotice')}</p>
-          )}
         </div>
       )}
 
@@ -1073,6 +951,7 @@ function FilesViewContent({ ir, locale, selection, onSelect }: FilesViewProps) {
                     count:
                       index.statusCounts.direct +
                       index.statusCounts.transitive +
+                      index.statusCounts.partial +
                       index.statusCounts.unlinked +
                       index.statusCounts.ignored,
                   })}
@@ -1214,6 +1093,14 @@ function FilesViewContent({ ir, locale, selection, onSelect }: FilesViewProps) {
                     >
                       {t(locale, 'files.statusTransitive', { count: lookup.dirStats.transitive })}
                     </span>
+                    {lookup.dirStats.partial > 0 && (
+                      <span
+                        className="files-status-badge is-partial"
+                        title={t(locale, 'files.statusTooltipPartial')}
+                      >
+                        {t(locale, 'files.statusPartial', { count: lookup.dirStats.partial })}
+                      </span>
+                    )}
                     <span
                       className="files-status-badge is-unlinked"
                       title={t(locale, 'files.statusTooltipUnlinked')}
@@ -1236,7 +1123,33 @@ function FilesViewContent({ ir, locale, selection, onSelect }: FilesViewProps) {
                     )}
                   </div>
 
-                  {lookup.unlinkedFiles.length > 0 ? (
+                  {lookup.partialFiles.length > 0 && (
+                    <div className="files-subblock">
+                      <span className="impact-group-label">
+                        {t(locale, 'files.dirPartialTitle', {
+                          count: lookup.partialFiles.length,
+                        })}
+                      </span>
+                      <ul className="files-tag-list">
+                        {lookup.partialFiles.map((file) => (
+                          <li key={file.path} className="files-tag-item">
+                            <span className={`files-role-chip is-${file.role}`}>
+                              {t(locale, ROLE_BADGE_KEYS[file.role])}
+                            </span>
+                            <button
+                              type="button"
+                              className="inline-link-pill"
+                              onClick={() => handleJumpToFile(file.path)}
+                            >
+                              {file.path}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {lookup.unlinkedFiles.length > 0 && (
                     <div className="files-subblock">
                       <span className="impact-group-label">
                         {t(locale, 'files.dirUnlinkedTitle', {
@@ -1260,7 +1173,9 @@ function FilesViewContent({ ir, locale, selection, onSelect }: FilesViewProps) {
                         ))}
                       </ul>
                     </div>
-                  ) : (
+                  )}
+
+                  {lookup.unlinkedFiles.length === 0 && lookup.partialFiles.length === 0 && (
                     <p className="muted">{t(locale, 'files.dirNoUnlinked')}</p>
                   )}
                 </section>

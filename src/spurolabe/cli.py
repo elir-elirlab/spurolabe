@@ -563,7 +563,11 @@ def check(
         uncovered_findings = [
             item for item in ca_findings if item["code"] == "U4_UNCOVERED_BEHAVIOR"
         ]
-        pct = ca_metrics["attribution_ratio"] * 100.0
+        ratio_bps = int(round(ca_metrics["attribution_ratio"] * 10000))
+        tenths = ratio_bps // 10
+        if ca_metrics.get("unmodeled_symbols", 0) > 0 and tenths >= 1000:
+            tenths = 999
+        pct = tenths / 10.0
         n_entry = sum(1 for item in unmodeled_findings if item["code"] == "U2_UNMODELED_ENTRYPOINT")
         n_file = sum(1 for item in unmodeled_findings if item["code"] == "U1_UNMODELED_FILE")
         n_func = sum(1 for item in unmodeled_findings if item["code"] == "U3_UNMODELED_FUNCTION")

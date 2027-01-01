@@ -577,7 +577,7 @@ export interface IRCodeAttributionDiff {
   line_rate_delta?: number | null
 }
 
-export type IRWorkspaceFileRole = 'model' | 'impl' | 'test' | 'decision' | 'attachment' | 'asset'
+export type IRWorkspaceFileRole = 'impl' | 'test' | 'asset'
 export type IRWorkspaceFileIgnoreReason = 'config' | 'inline' | 'no_executable_symbols'
 
 export interface IRWorkspaceFileEntry {

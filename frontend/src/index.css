@@ -4607,6 +4607,13 @@ pre {
   border-color: var(--info-border);
 }
 
+.files-status-badge.is-partial {
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+  border-color: var(--alert-border);
+  border-style: dashed;
+}
+
 .files-status-badge.is-unlinked {
   background: var(--warn-bg);
   color: var(--warn-fg);
