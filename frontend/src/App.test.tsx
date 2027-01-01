@@ -2825,10 +2825,23 @@ describe('P0 3-screen Dashboard App', () => {
     window.__SPUROLABE_IR__ = sample
 
     render(<App />)
-    expect(screen.getByText('Line coverage: 75% (15/20) · 1 uncovered')).toBeInTheDocument()
+    const coverageCard = screen.getByRole('button', { name: /Line Coverage/i })
+    expect(within(coverageCard).getByText('75%')).toBeInTheDocument()
+    expect(within(coverageCard).getByText('15 / 20 lines covered')).toBeInTheDocument()
+    expect(within(coverageCard).getByText('1 uncovered functions')).toBeInTheDocument()
+    const codeTrackingCard = screen.getByRole('button', { name: /Code Tracking/i })
+    expect(within(codeTrackingCard).queryByText(/lines covered/i)).not.toBeInTheDocument()
     expect(screen.getByText('+ src/task_api.py::cold_handler::uncovered')).toBeInTheDocument()
     expect(screen.getByText('Line Coverage -10.0%')).toBeInTheDocument()
 
+    // Clicking the Line Coverage card jumps directly to Verification with Uncovered pre-filtered.
+    fireEvent.click(coverageCard)
+    expect(screen.getByRole('button', { name: 'Uncovered (1)' })).toHaveClass('is-active')
+    expect(screen.getByText('cold_handler')).toBeInTheDocument()
+    expect(screen.queryByText('active_stray')).not.toBeInTheDocument()
+
+    // Returning to Summary and clicking Code Tracking clears the filter and shows all findings.
+    fireEvent.click(screen.getByRole('tab', { name: 'Summary' }))
     fireEvent.click(screen.getByRole('button', { name: /Code Tracking/i }))
     expect(screen.getByText('Line coverage: 75% (15/20 lines)')).toBeInTheDocument()
     expect(screen.getByText('Executed (2/3 lines)')).toBeInTheDocument()

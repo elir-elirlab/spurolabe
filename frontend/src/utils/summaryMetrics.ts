@@ -323,7 +323,12 @@ export function computeDevelopmentHealth(ir: CommonIR): DevelopmentHealthMetrics
   const dynCov = attr?.dynamic_coverage ?? null
   const dynamicCoverageEnabled = Boolean(dynCov?.enabled)
   const covSummary = dynCov?.summary ?? null
-  const lineRatePct = covSummary ? Math.round(covSummary.line_rate * 1000) / 10 : null
+  const lineRatePct = covSummary
+    ? formatFlooredPercent(
+        covSummary.line_rate,
+        Math.max(0, covSummary.lines_total - covSummary.lines_covered),
+      )
+    : null
   const linesCovered = covSummary ? covSummary.lines_covered : 0
   const linesTotal = covSummary ? covSummary.lines_total : 0
   const ignoredSymbolsCount = attr ? attr.metrics.ignored_symbols : 0

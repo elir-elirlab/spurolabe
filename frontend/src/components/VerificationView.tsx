@@ -20,7 +20,7 @@ import { useEditorLink } from './editorLinkContext'
 import { HighlightedCode } from './HighlightedCode'
 import { TestOutcomeBadges } from './TestOutcomeBadges'
 
-type AttributionFilter = 'all' | 'entrypoint' | 'file' | 'function' | 'uncovered_behavior'
+export type AttributionFilter = 'all' | 'entrypoint' | 'file' | 'function' | 'uncovered_behavior'
 
 interface PreviewState {
   loading: boolean
@@ -35,7 +35,7 @@ interface VerificationViewProps {
   locale: Locale
   selection: Selection | null
   healthFocusTick: number
-  attributionFocusTick: number
+  attributionFocusRequest?: { tick: number; filter?: AttributionFilter } | null
   onSelect: (selection: Selection) => void
 }
 
@@ -56,15 +56,26 @@ export function VerificationView({
   locale,
   selection,
   healthFocusTick,
-  attributionFocusTick,
+  attributionFocusRequest,
   onSelect,
 }: VerificationViewProps) {
   const { buildUri, editorLabel } = useEditorLink()
   const healthSectionRef = useRef<HTMLElement | null>(null)
   const attributionSectionRef = useRef<HTMLElement | null>(null)
-  const [attrFilter, setAttrFilter] = useState<AttributionFilter>('all')
+  const [attrFilter, setAttrFilter] = useState<AttributionFilter>(() =>
+    attributionFocusRequest?.filter ? attributionFocusRequest.filter : 'all',
+  )
+  const [lastAttrFocusTick, setLastAttrFocusTick] = useState<number>(
+    () => attributionFocusRequest?.tick ?? 0,
+  )
   const [gitChangedOnly, setGitChangedOnly] = useState<boolean>(false)
   const [previews, setPreviews] = useState<Record<string, PreviewState>>({})
+
+  if (attributionFocusRequest && attributionFocusRequest.tick !== lastAttrFocusTick) {
+    setLastAttrFocusTick(attributionFocusRequest.tick)
+    setAttrFilter(attributionFocusRequest.filter ?? 'all')
+    setGitChangedOnly(false)
+  }
 
   useEffect(() => {
     if (healthFocusTick > 0) {
@@ -72,11 +83,12 @@ export function VerificationView({
     }
   }, [healthFocusTick])
 
+  const attrFocusTick = attributionFocusRequest?.tick ?? 0
   useEffect(() => {
-    if (attributionFocusTick > 0) {
+    if (attrFocusTick > 0) {
       attributionSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
     }
-  }, [attributionFocusTick])
+  }, [attrFocusTick])
 
   const generalDiagnostics = useMemo(
     () => ir.diagnostics.filter((diag) => !isUnmodeledDiagnostic(diag)),
