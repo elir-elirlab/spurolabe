@@ -675,6 +675,7 @@ def analyze_code_attribution(
     findings: list[dict[str, Any]] = []
     file_func_map: dict[str, list[str]] = {}
     non_executable_files: list[str] = []
+    all_symbols_ignored_files: list[str] = []
 
     total_files = 0
     modeled_files = 0
@@ -808,8 +809,13 @@ def analyze_code_attribution(
         if file_funcs:
             file_func_map[rel_posix] = sorted(file_funcs)
 
-        if is_ignored_file:
+        all_symbols_ignored = (
+            (not is_ignored_file) and (not file_has_attributed) and (not file_unmodeled_syms)
+        )
+        if is_ignored_file or all_symbols_ignored:
             ignored_files += 1
+            if all_symbols_ignored:
+                all_symbols_ignored_files.append(rel_posix)
             continue
 
         if file_has_attributed:
@@ -965,7 +971,13 @@ def analyze_code_attribution(
         }
 
     accounted = direct_count + lexical_count + transitive_count + ignored_sym_count
-    attribution_ratio = round(accounted / total_exec, 4) if total_exec > 0 else 1.0
+    if total_exec > 0:
+        ratio_bps = (accounted * 10000) // total_exec
+        if unmodeled_sym_count > 0 and ratio_bps >= 10000:
+            ratio_bps = 9999
+        attribution_ratio = ratio_bps / 10000
+    else:
+        attribution_ratio = 1.0
 
     payload: dict[str, Any] = {
         "policy": {
@@ -1003,4 +1015,5 @@ def analyze_code_attribution(
         diagnostics=diagnostics,
         file_func_map=file_func_map,
         non_executable_files=sorted(non_executable_files),
+        all_symbols_ignored_files=sorted(all_symbols_ignored_files),
     )

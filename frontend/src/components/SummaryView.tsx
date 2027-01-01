@@ -16,6 +16,7 @@ import {
   type NextActionItem,
 } from '../utils/summaryMetrics'
 import { BaselineDiffPanel } from './BaselineDiffPanel'
+import type { AttributionFilter } from './VerificationView'
 
 interface SummaryViewProps {
   ir: CommonIR
@@ -24,7 +25,7 @@ interface SummaryViewProps {
   onSelect: (selection: Selection) => void
   onNavigateTab: (tab: DashboardTab) => void
   onJumpToHealth: () => void
-  onJumpToAttribution: () => void
+  onJumpToAttribution: (filter?: AttributionFilter) => void
   onJumpToUseCases?: () => void
   onJumpToInferred: (selection?: Selection) => void
 }
@@ -278,8 +279,26 @@ export function SummaryView({
         <BaselineDiffPanel diff={metrics.diff} locale={locale} onSelect={onSelect} />
       )}
 
-      {/* 2. KPI 4-Card Grid */}
+      {/* 2. KPI Card Grid: top-down (Use Cases → Requirements → Implementation → Health) then bottom-up (Code Tracking → Tests → Line Coverage) */}
       <section className="summary-kpi-grid">
+        {metrics.useCasesTotal > 0 && (
+          <button
+            type="button"
+            className="summary-kpi-card is-interactive"
+            onClick={() => (onJumpToUseCases ? onJumpToUseCases() : onNavigateTab('overview'))}
+          >
+            <span className="summary-kpi-label">{t(locale, 'summary.kpiUseCases')}</span>
+            <strong className="summary-kpi-value">{metrics.useCasesTotal}</strong>
+            <span className="summary-kpi-sub">
+              {t(locale, 'summary.kpiUseCasesSub', {
+                actors: metrics.actorsTotal,
+                pass: metrics.useCasesPass,
+                total: metrics.useCasesTotal,
+              })}
+            </span>
+          </button>
+        )}
+
         <div className="summary-kpi-card">
           <span className="summary-kpi-label">{t(locale, 'summary.kpiVerified')}</span>
           <strong className="summary-kpi-value">{metrics.verifiedPct}%</strong>
@@ -352,6 +371,103 @@ export function SummaryView({
           </span>
         </div>
 
+        <button type="button" className="summary-kpi-card is-interactive" onClick={onJumpToHealth}>
+          <span className="summary-kpi-label">{t(locale, 'summary.kpiHealth')}</span>
+          <strong
+            className="summary-kpi-value"
+            style={{
+              color: metrics.totalAlerts === 0 ? STATUS_COLORS.pass : STATUS_COLORS.warn,
+            }}
+          >
+            {metrics.totalAlerts === 0
+              ? t(locale, 'summary.kpiHealthOk')
+              : t(locale, 'summary.kpiHealthIssues', { count: metrics.totalAlerts })}
+          </strong>
+          <span className="summary-kpi-sub">
+            {t(locale, 'summary.kpiHealthSub', {
+              errors: metrics.errorDiagnosticsCount,
+              warnings: metrics.warningDiagnosticsCount,
+              orphans: metrics.orphanLinksCount,
+            })}
+          </span>
+        </button>
+
+        {metrics.hasCodeAttribution && metrics.attributionPct !== null && (
+          <button
+            type="button"
+            className="summary-kpi-card is-interactive"
+            onClick={() => onJumpToAttribution('all')}
+          >
+            <span className="summary-kpi-label">{t(locale, 'summary.kpiAttribution')}</span>
+            <strong
+              className="summary-kpi-value"
+              style={{
+                color:
+                  metrics.unmodeledFindingsCount === 0
+                    ? STATUS_COLORS.pass
+                    : metrics.attributionEnforcement === 'fail'
+                      ? STATUS_COLORS.fail
+                      : STATUS_COLORS.warn,
+              }}
+            >
+              {metrics.attributionPct}%
+            </strong>
+            <div className="stacked-bar" aria-hidden="true">
+              {metrics.totalExecutableSymbols > 0 && (
+                <>
+                  <span
+                    className="stacked-seg"
+                    style={{
+                      width: `${(metrics.attributedSymbolsCount / metrics.totalExecutableSymbols) * 100}%`,
+                      backgroundColor: STATUS_COLORS.pass,
+                    }}
+                  />
+                  <span
+                    className="stacked-seg"
+                    style={{
+                      width: `${(metrics.ignoredSymbolsCount / metrics.totalExecutableSymbols) * 100}%`,
+                      backgroundColor: 'var(--text-muted)',
+                    }}
+                  />
+                  <span
+                    className="stacked-seg"
+                    style={{
+                      width: `${
+                        (Math.max(
+                          0,
+                          metrics.totalExecutableSymbols -
+                            metrics.attributedSymbolsCount -
+                            metrics.ignoredSymbolsCount,
+                        ) /
+                          metrics.totalExecutableSymbols) *
+                        100
+                      }%`,
+                      backgroundColor:
+                        metrics.attributionEnforcement === 'fail'
+                          ? STATUS_COLORS.fail
+                          : STATUS_COLORS.warn,
+                    }}
+                  />
+                </>
+              )}
+            </div>
+            <span className="summary-kpi-sub">
+              {metrics.unmodeledFindingsCount === 0
+                ? t(locale, 'summary.kpiAttributionClear')
+                : t(locale, 'summary.kpiAttributionUnmodeled', {
+                    entrypoints: metrics.unmodeledEntrypointsCount,
+                    files: metrics.unmodeledFilesCount,
+                    functions: metrics.unmodeledFunctionsCount,
+                  })}
+            </span>
+            <span className="summary-kpi-sub">
+              {t(locale, 'summary.kpiAttributionIgnored', {
+                count: metrics.ignoredOverridesCount,
+              })}
+            </span>
+          </button>
+        )}
+
         <div className="summary-kpi-card">
           <span className="summary-kpi-label">{t(locale, 'summary.kpiTests')}</span>
           <strong className="summary-kpi-value">{metrics.testExecPct}%</strong>
@@ -398,131 +514,57 @@ export function SummaryView({
           </span>
         </div>
 
-        <button type="button" className="summary-kpi-card is-interactive" onClick={onJumpToHealth}>
-          <span className="summary-kpi-label">{t(locale, 'summary.kpiHealth')}</span>
-          <strong
-            className="summary-kpi-value"
-            style={{
-              color: metrics.totalAlerts === 0 ? STATUS_COLORS.pass : STATUS_COLORS.warn,
-            }}
-          >
-            {metrics.totalAlerts === 0
-              ? t(locale, 'summary.kpiHealthOk')
-              : t(locale, 'summary.kpiHealthIssues', { count: metrics.totalAlerts })}
-          </strong>
-          <span className="summary-kpi-sub">
-            {t(locale, 'summary.kpiHealthSub', {
-              errors: metrics.errorDiagnosticsCount,
-              warnings: metrics.warningDiagnosticsCount,
-              orphans: metrics.orphanLinksCount,
-            })}
-          </span>
-        </button>
-
-        {metrics.useCasesTotal > 0 && (
+        {metrics.dynamicCoverageEnabled && metrics.lineRatePct !== null && (
           <button
             type="button"
             className="summary-kpi-card is-interactive"
-            onClick={() => (onJumpToUseCases ? onJumpToUseCases() : onNavigateTab('overview'))}
+            onClick={() =>
+              onJumpToAttribution(metrics.uncoveredBehaviorCount > 0 ? 'uncovered_behavior' : 'all')
+            }
           >
-            <span className="summary-kpi-label">{t(locale, 'summary.kpiUseCases')}</span>
-            <strong className="summary-kpi-value">{metrics.useCasesTotal}</strong>
-            <span className="summary-kpi-sub">
-              {t(locale, 'summary.kpiUseCasesSub', {
-                actors: metrics.actorsTotal,
-                pass: metrics.useCasesPass,
-                total: metrics.useCasesTotal,
-              })}
-            </span>
-          </button>
-        )}
-
-        {metrics.hasCodeAttribution && metrics.attributionPct !== null && (
-          <button
-            type="button"
-            className="summary-kpi-card is-interactive"
-            onClick={onJumpToAttribution}
-          >
-            <span className="summary-kpi-label">{t(locale, 'summary.kpiAttribution')}</span>
+            <span className="summary-kpi-label">{t(locale, 'summary.kpiCoverage')}</span>
             <strong
               className="summary-kpi-value"
               style={{
                 color:
-                  metrics.unmodeledFindingsCount === 0 && metrics.uncoveredBehaviorCount === 0
+                  metrics.uncoveredBehaviorCount === 0
                     ? STATUS_COLORS.pass
-                    : (metrics.unmodeledFindingsCount > 0 &&
-                          metrics.attributionEnforcement === 'fail') ||
-                        (metrics.uncoveredBehaviorCount > 0 &&
-                          metrics.coverageEnforcement === 'fail')
+                    : metrics.coverageEnforcement === 'fail'
                       ? STATUS_COLORS.fail
                       : STATUS_COLORS.warn,
               }}
             >
-              {metrics.attributionPct}%
+              {metrics.lineRatePct}%
             </strong>
             <div className="stacked-bar" aria-hidden="true">
-              {metrics.totalExecutableSymbols > 0 && (
-                <>
-                  <span
-                    className="stacked-seg"
-                    style={{
-                      width: `${(metrics.attributedSymbolsCount / metrics.totalExecutableSymbols) * 100}%`,
-                      backgroundColor: STATUS_COLORS.pass,
-                    }}
-                  />
-                  <span
-                    className="stacked-seg"
-                    style={{
-                      width: `${(metrics.ignoredOverridesCount / metrics.totalExecutableSymbols) * 100}%`,
-                      backgroundColor: 'var(--text-muted)',
-                    }}
-                  />
-                  <span
-                    className="stacked-seg"
-                    style={{
-                      width: `${
-                        (Math.max(
-                          0,
-                          metrics.totalExecutableSymbols -
-                            metrics.attributedSymbolsCount -
-                            metrics.ignoredOverridesCount,
-                        ) /
-                          metrics.totalExecutableSymbols) *
-                        100
-                      }%`,
-                      backgroundColor:
-                        metrics.attributionEnforcement === 'fail'
+              {metrics.linesTotal > 0 && (
+                <span
+                  className="stacked-seg"
+                  style={{
+                    width: `${metrics.lineRatePct}%`,
+                    backgroundColor:
+                      metrics.uncoveredBehaviorCount === 0
+                        ? STATUS_COLORS.pass
+                        : metrics.coverageEnforcement === 'fail'
                           ? STATUS_COLORS.fail
                           : STATUS_COLORS.warn,
-                    }}
-                  />
-                </>
+                  }}
+                />
               )}
             </div>
             <span className="summary-kpi-sub">
-              {metrics.unmodeledFindingsCount === 0
-                ? t(locale, 'summary.kpiAttributionClear')
-                : t(locale, 'summary.kpiAttributionUnmodeled', {
-                    entrypoints: metrics.unmodeledEntrypointsCount,
-                    files: metrics.unmodeledFilesCount,
-                    functions: metrics.unmodeledFunctionsCount,
-                  })}
-            </span>
-            <span className="summary-kpi-sub">
-              {t(locale, 'summary.kpiAttributionIgnored', {
-                count: metrics.ignoredOverridesCount,
+              {t(locale, 'summary.kpiCoverageLines', {
+                covered: metrics.linesCovered,
+                total: metrics.linesTotal,
               })}
             </span>
-            {metrics.dynamicCoverageEnabled && metrics.lineRatePct !== null && (
-              <span className="summary-kpi-sub">
-                {t(locale, 'summary.kpiDynamicCoverage', {
-                  pct: metrics.lineRatePct,
-                  covered: metrics.linesCovered,
-                  total: metrics.linesTotal,
-                  uncovered: metrics.uncoveredBehaviorCount,
-                })}
-              </span>
-            )}
+            <span className="summary-kpi-sub">
+              {metrics.uncoveredBehaviorCount === 0
+                ? t(locale, 'summary.kpiCoverageClear')
+                : t(locale, 'summary.kpiCoverageUncovered', {
+                    count: metrics.uncoveredBehaviorCount,
+                  })}
+            </span>
           </button>
         )}
       </section>
@@ -550,7 +592,9 @@ export function SummaryView({
                       if (action.focusInferred) {
                         onJumpToInferred(action.selection)
                       } else if (action.focusAttribution) {
-                        onJumpToAttribution()
+                        onJumpToAttribution(
+                          action.kind === 'uncovered_behavior' ? 'uncovered_behavior' : 'all',
+                        )
                       } else if (action.focusHealth) {
                         onJumpToHealth()
                       } else if (action.selection) {

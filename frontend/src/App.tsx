@@ -17,7 +17,7 @@ import { InspectorDrawer } from './components/InspectorDrawer'
 import { RequirementsView } from './components/RequirementsView'
 import { SummaryView } from './components/SummaryView'
 import { SystemOverviewView, type OverviewSubView } from './components/SystemOverviewView'
-import { VerificationView } from './components/VerificationView'
+import { VerificationView, type AttributionFilter } from './components/VerificationView'
 import {
   fetchLiveHealth,
   fetchLiveIR,
@@ -70,7 +70,10 @@ function App() {
   const [inspectorWidth, setInspectorWidth] = useState<number>(() => loadInspectorWidth())
   const [isResizingInspector, setIsResizingInspector] = useState<boolean>(false)
   const [healthFocusTick, setHealthFocusTick] = useState<number>(0)
-  const [attributionFocusTick, setAttributionFocusTick] = useState<number>(0)
+  const [attributionFocusRequest, setAttributionFocusRequest] = useState<{
+    tick: number
+    filter?: AttributionFilter
+  } | null>(null)
   const [overviewSubViewRequest, setOverviewSubViewRequest] = useState<{
     view: OverviewSubView
     tick: number
@@ -290,9 +293,9 @@ function App() {
     setHealthFocusTick((prev) => prev + 1)
   }
 
-  const handleJumpToAttribution = () => {
+  const handleJumpToAttribution = (filter?: AttributionFilter) => {
     setActiveTab('verification')
-    setAttributionFocusTick((prev) => prev + 1)
+    setAttributionFocusRequest((prev) => ({ tick: (prev?.tick ?? 0) + 1, filter }))
   }
 
   const handleJumpToUseCases = () => {
@@ -469,7 +472,7 @@ function App() {
                   locale={locale}
                   selection={selection}
                   healthFocusTick={healthFocusTick}
-                  attributionFocusTick={attributionFocusTick}
+                  attributionFocusRequest={attributionFocusRequest}
                   onSelect={handleSelect}
                 />
               )}

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-02
+
+### Added
+- Dedicated **Line Coverage** KPI card in the Summary view (shown when dynamic coverage reports are enabled) with floored coverage percentage, progress bar, covered/total line counts, uncovered function count, and direct jump to the Verification tab pre-filtered to `Uncovered`.
+- `Partial` (`一部未追跡`) file traceability status in the Files tab for tracked implementation files that still contain unmodeled `U1`–`U3` findings (excluding `U4_UNCOVERED_BEHAVIOR`), along with directory breakdown and a dedicated Partially Tracked Files section.
+
+### Changed
+- Narrowed `workspace_files[].role` in Common IR (`ir.schema.json`, `service.py`, `frontend/src/types/ir.ts`) and the Files tab exclusively to product files (`impl`, `test`, `asset`), excluding `.spurolabe` metadata (`model`, `decision`, `attachment`) from file-level tracking ratios and badges while keeping related ADR reverse lookup for `impl`/`test` files.
+- Reordered the Summary KPI grid into a max-4-column systems-engineering flow (`Use Cases` → `Requirement Verification` → `Implementation Traceability` → `Model & Link Health`, followed by `Code Tracking` → `Test Execution` → `Line Coverage`) and decoupled `Code Tracking` card color from `U4_UNCOVERED_BEHAVIOR`.
+- Floored `attribution_ratio` (integer basis points) and displayed percentages across CLI, Summary, and Verification views so values never round up to `100%` while unmodeled symbols or uncovered lines remain.
+- Enabled automatic `macos-latest` and `windows-latest` CI test and wheel verification jobs in `.github/workflows/ci.yml`.
+
+### Fixed
+- Treated implementation files whose executable symbols are all inline-ignored via symbol-level `@spurolabe-ignore` as `ignored` across the attribution engine (`ignored_files`, no false `U1_UNMODELED_FILE`), `workspace_files` (`ignore_reason="inline"`), and Files tab.
+- Used `ignored_symbols` instead of inline override count in the Summary `Code Tracking` KPI stacked bar width calculation.
+- Excluded `examples` from dogfooding self-traceability scanning in `.spurolabe/config.toml`.
+
 ## [0.1.0] - 2026-12-30
 
 Initial public alpha release of **Spurolabe** (`spurolabe`).
@@ -35,5 +52,6 @@ Initial public alpha release of **Spurolabe** (`spurolabe`).
 - End-to-end showcase sample workspace under `examples/task_app/` with regression test coverage.
 - Apache-2.0 licensing with automated Python and npm third-party license compliance verification (`THIRD_PARTY_LICENSES.txt`, `NOTICE.md`), `CONTRIBUTING.md`, `SECURITY.md`, and GitHub issue/PR templates.
 
-[Unreleased]: https://github.com/elir-elirlab/spurolabe/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/elir-elirlab/spurolabe/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/elir-elirlab/spurolabe/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/elir-elirlab/spurolabe/releases/tag/v0.1.0

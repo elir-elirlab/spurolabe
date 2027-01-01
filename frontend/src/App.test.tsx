@@ -2825,10 +2825,23 @@ describe('P0 3-screen Dashboard App', () => {
     window.__SPUROLABE_IR__ = sample
 
     render(<App />)
-    expect(screen.getByText('Line coverage: 75% (15/20) · 1 uncovered')).toBeInTheDocument()
+    const coverageCard = screen.getByRole('button', { name: /Line Coverage/i })
+    expect(within(coverageCard).getByText('75%')).toBeInTheDocument()
+    expect(within(coverageCard).getByText('15 / 20 lines covered')).toBeInTheDocument()
+    expect(within(coverageCard).getByText('1 uncovered functions')).toBeInTheDocument()
+    const codeTrackingCard = screen.getByRole('button', { name: /Code Tracking/i })
+    expect(within(codeTrackingCard).queryByText(/lines covered/i)).not.toBeInTheDocument()
     expect(screen.getByText('+ src/task_api.py::cold_handler::uncovered')).toBeInTheDocument()
     expect(screen.getByText('Line Coverage -10.0%')).toBeInTheDocument()
 
+    // Clicking the Line Coverage card jumps directly to Verification with Uncovered pre-filtered.
+    fireEvent.click(coverageCard)
+    expect(screen.getByRole('button', { name: 'Uncovered (1)' })).toHaveClass('is-active')
+    expect(screen.getByText('cold_handler')).toBeInTheDocument()
+    expect(screen.queryByText('active_stray')).not.toBeInTheDocument()
+
+    // Returning to Summary and clicking Code Tracking clears the filter and shows all findings.
+    fireEvent.click(screen.getByRole('tab', { name: 'Summary' }))
     fireEvent.click(screen.getByRole('button', { name: /Code Tracking/i }))
     expect(screen.getByText('Line coverage: 75% (15/20 lines)')).toBeInTheDocument()
     expect(screen.getByText('Executed (2/3 lines)')).toBeInTheDocument()
@@ -2860,7 +2873,6 @@ describe('P0 3-screen Dashboard App', () => {
   it('supports Files reverse-lookup tab with filters, directory selection, Hierarchy/Flat toggle, and file jump', () => {
     const sample = createSampleIR()
     sample.workspace_files = [
-      { path: '.spurolabe/model/system.sysml', role: 'model', ignore_reason: null },
       { path: 'src/task_api.py', role: 'impl', ignore_reason: null },
       { path: 'src/unlinked_helper.py', role: 'impl', ignore_reason: null },
       { path: 'src/__init__.py', role: 'impl', ignore_reason: 'config' },
@@ -2874,6 +2886,10 @@ describe('P0 3-screen Dashboard App', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
     const sidebar = screen.getByLabelText('Workspace file tree')
+    expect(within(sidebar).queryByText('.spurolabe/')).not.toBeInTheDocument()
+    expect(
+      within(sidebar).queryByRole('button', { name: /^system\.sysml/ }),
+    ).not.toBeInTheDocument()
     expect(within(sidebar).getByRole('button', { name: /^task_api\.py/ })).toBeInTheDocument()
     expect(
       within(sidebar).getByRole('button', { name: /^unlinked_helper\.py/ }),
@@ -2972,6 +2988,66 @@ describe('P0 3-screen Dashboard App', () => {
     fireEvent.doubleClick(resizer)
     expect(resizer).toHaveAttribute('aria-valuenow', '340')
     expect(window.localStorage.getItem('spurolabe.filesSidebarWidth')).toBe('340')
+  })
+
+  // @req REQ-UI-0003
+  it('shows Partial badge for tracked impl files with unmodeled findings and excludes them from directory numerator', () => {
+    const sample = createSampleIR()
+    sample.workspace_files = [
+      { path: 'src/task_api.py', role: 'impl', ignore_reason: null },
+      { path: 'tests/test_task_api.py', role: 'test', ignore_reason: null },
+    ]
+    sample.code_attribution = {
+      policy: { mode: 'reachability', scope: 'all', enforcement: 'warn' },
+      metrics: {
+        total_files: 1,
+        modeled_files: 1,
+        unmodeled_files: 0,
+        ignored_files: 0,
+        total_executable_symbols: 2,
+        direct_symbols: 1,
+        lexical_symbols: 0,
+        transitive_symbols: 0,
+        ignored_symbols: 0,
+        unmodeled_symbols: 1,
+        unmodeled_entrypoints: 0,
+        attribution_ratio: 0.5,
+      },
+      findings: [
+        {
+          finding_id: 'src/task_api.py::stray_helper',
+          code: 'U3_UNMODELED_FUNCTION',
+          kind: 'function',
+          file: 'src/task_api.py',
+          line: 20,
+          end_line: 25,
+          symbol: 'stray_helper',
+          visibility: 'public',
+          language: 'python',
+          is_changed_in_git: false,
+          dynamic_coverage: null,
+        },
+      ],
+      ignored: [],
+      file_func_map: { 'src/task_api.py': ['FUNC-API-0001'] },
+      dynamic_coverage: { enabled: false, report_paths: [], summary: null },
+    }
+    window.__SPUROLABE_IR__ = sample
+
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
+
+    const sidebar = screen.getByLabelText('Workspace file tree')
+    const fileBtn = within(sidebar).getByRole('button', { name: /^task_api\.py/ })
+    expect(within(fileBtn).getByText('Partial')).toBeInTheDocument()
+
+    // Directory ratio keeps partial in denominator (0/1).
+    const srcDirBtn = within(sidebar).getByRole('button', { name: /src\// })
+    expect(within(srcDirBtn).getByText('0/1')).toBeInTheDocument()
+
+    fireEvent.click(srcDirBtn)
+    const detail = document.querySelector('.files-detail') as HTMLElement
+    expect(within(detail).getByText('Partially Tracked Files (1)')).toBeInTheDocument()
   })
 
   // @req REQ-MOD-0014

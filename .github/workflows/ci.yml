@@ -6,11 +6,6 @@ on:
       - main
   pull_request:
   workflow_dispatch:
-    inputs:
-      include_multi_os:
-        description: "Also run macOS and Windows verification jobs"
-        type: boolean
-        default: false
 
 # Follow least-privilege defaults for CI runs.
 permissions:
@@ -144,9 +139,6 @@ jobs:
   test-and-package-multi-os:
     name: Test & Package (${{ matrix.os }}, Python 3.13)
     needs: frontend
-    # Manual opt-in while private to avoid macOS/Windows minute multipliers;
-    # remove this `if:` line after making the repository public for automatic multi-OS CI.
-    if: github.event_name == 'workflow_dispatch' && inputs.include_multi_os
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

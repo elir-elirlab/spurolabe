@@ -1816,7 +1816,7 @@ pre {
 
 .summary-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 36px) / 4)), 1fr));
   gap: 12px;
 }
 
@@ -4605,6 +4605,13 @@ pre {
   background: var(--info-bg);
   color: var(--info-fg);
   border-color: var(--info-border);
+}
+
+.files-status-badge.is-partial {
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+  border-color: var(--alert-border);
+  border-style: dashed;
 }
 
 .files-status-badge.is-unlinked {

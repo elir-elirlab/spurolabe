@@ -528,7 +528,7 @@ package SpurolabeSystem {
                     doc /* Display impacted Components, Features, Requirements, TestCases, 1-hop neighbor ripples, and unmapped changed-file warnings from Git diffs or arbitrary targets. */
                 }
                 requirement <'REQ-UI-0003'> fileTraceabilityExplorer {
-                    doc /* Provide an independent Files tab with a hierarchical workspace file tree (including untagged files across configured roots) where selecting a single file or directory reverse-looks up attached tags, attribution status, and linked functions, requirements, tests, and ADRs in toggleable Hierarchy and Flat views. */
+                    doc /* Provide an independent Files tab with a hierarchical workspace file tree covering source, test, and non-code asset files (including untagged files across configured roots, excluding .spurolabe model/ADR/attachment metadata) where selecting a single file or directory reverse-looks up attached tags, attribution status, and linked functions, requirements, tests, and ADRs in toggleable Hierarchy and Flat views. */
                 }
             }
         }

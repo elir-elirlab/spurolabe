@@ -83,6 +83,7 @@ export interface DevelopmentHealthMetrics {
   unmodeledEntrypointsCount: number
   unmodeledFilesCount: number
   unmodeledFunctionsCount: number
+  ignoredSymbolsCount: number
   ignoredOverridesCount: number
   attributionEnforcement: IRCodeAttributionEnforcement | null
   attributionMode: IRCodeAttributionMode | null
@@ -231,6 +232,19 @@ function computeInferredBreakdown(ir: CommonIR): InferredBreakdown {
 }
 
 /**
+ * Converts a [0, 1] ratio to a percentage floored to 1 decimal place using integer
+ * basis points to avoid IEEE 754 drift, and caps below 100% when unmodeled items remain.
+ */
+export function formatFlooredPercent(ratio: number, unmodeledCount = 0): number {
+  const basisPoints = Math.round(ratio * 10000)
+  let tenths = Math.floor(basisPoints / 10)
+  if (unmodeledCount > 0 && tenths >= 1000) {
+    tenths = 999
+  }
+  return tenths / 10
+}
+
+/**
  * Computes requirement coverage, test execution health, and provenance metrics from CommonIR.
  */
 // @func FUNC-UI-0001
@@ -285,7 +299,9 @@ export function computeDevelopmentHealth(ir: CommonIR): DevelopmentHealthMetrics
   const inferred = computeInferredBreakdown(ir)
   const attr = ir.code_attribution ?? null
   const hasCodeAttribution = attr !== null
-  const attributionPct = attr ? Math.round(attr.metrics.attribution_ratio * 1000) / 10 : null
+  const attributionPct = attr
+    ? formatFlooredPercent(attr.metrics.attribution_ratio, attr.metrics.unmodeled_symbols)
+    : null
   const attributedSymbolsCount = attr
     ? attr.metrics.direct_symbols + attr.metrics.lexical_symbols + attr.metrics.transitive_symbols
     : 0
@@ -307,9 +323,15 @@ export function computeDevelopmentHealth(ir: CommonIR): DevelopmentHealthMetrics
   const dynCov = attr?.dynamic_coverage ?? null
   const dynamicCoverageEnabled = Boolean(dynCov?.enabled)
   const covSummary = dynCov?.summary ?? null
-  const lineRatePct = covSummary ? Math.round(covSummary.line_rate * 1000) / 10 : null
+  const lineRatePct = covSummary
+    ? formatFlooredPercent(
+        covSummary.line_rate,
+        Math.max(0, covSummary.lines_total - covSummary.lines_covered),
+      )
+    : null
   const linesCovered = covSummary ? covSummary.lines_covered : 0
   const linesTotal = covSummary ? covSummary.lines_total : 0
+  const ignoredSymbolsCount = attr ? attr.metrics.ignored_symbols : 0
   const ignoredOverridesCount = attr ? attr.ignored.length : 0
 
   return {
@@ -363,6 +385,7 @@ export function computeDevelopmentHealth(ir: CommonIR): DevelopmentHealthMetrics
     unmodeledEntrypointsCount,
     unmodeledFilesCount,
     unmodeledFunctionsCount,
+    ignoredSymbolsCount,
     ignoredOverridesCount,
     attributionEnforcement: attr ? attr.policy.enforcement : null,
     attributionMode: attr ? attr.policy.mode : null,

@@ -17,7 +17,7 @@ from spurolabe.model import (
     validate_ir,
 )
 from spurolabe.model.ir_builder import apply_baseline_regression_gate
-from spurolabe.service import AnalysisOptions, run_analysis
+from spurolabe.service import AnalysisOptions, collect_workspace_files, run_analysis
 
 runner = CliRunner()
 
@@ -480,3 +480,81 @@ def test_top_level_module_entrypoint_and_non_executable_files(tmp_path: Path) ->
     # Pure schema files have zero executable symbols and are reported in non_executable_files.
     assert res.non_executable_files == ["src/schema.ts", "src/types.py"]
     assert not any(f["file"] in ("src/schema.ts", "src/types.py") for f in res.payload["findings"])
+
+
+# @req REQ-MOD-0017
+def test_all_symbols_ignored_file_and_floored_attribution_ratio(tmp_path: Path) -> None:
+    """Files with all symbols inline-ignored avoid U1 and ratio floors without rounding to 1.0."""
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "all_ignored.py").write_text(
+        "# @spurolabe-ignore: Generated helper A\n"
+        "def gen_a() -> int:\n    return 1\n\n"
+        "# @spurolabe-ignore: Generated helper B\n"
+        "def gen_b() -> int:\n    return 2\n",
+        encoding="utf-8",
+    )
+
+    res_ignored = analyze_code_attribution(
+        tmp_path,
+        src_paths=["src"],
+        test_paths=[],
+        exclude=[],
+        valid_func_ids=set(),
+        config=CodeAttributionConfig(mode="reachability", scope="all", enforcement="warn"),
+    )
+    assert res_ignored.payload is not None
+    assert res_ignored.payload["findings"] == []
+    assert res_ignored.payload["metrics"]["ignored_files"] == 1
+    assert res_ignored.payload["metrics"]["unmodeled_files"] == 0
+    assert res_ignored.payload["metrics"]["unmodeled_symbols"] == 0
+    assert res_ignored.payload["metrics"]["attribution_ratio"] == 1.0
+    assert res_ignored.all_symbols_ignored_files == ["src/all_ignored.py"]
+
+    ws_files = collect_workspace_files(
+        tmp_path,
+        exclude=[],
+        scanned_files=[{"path": "src/all_ignored.py", "role": "impl"}],
+        impl_links=[],
+        test_cases=[],
+        orphan_code_links=[],
+        code_attribution=res_ignored.payload,
+        ignore_patterns=[],
+        src_paths=["src"],
+        non_executable_files=res_ignored.non_executable_files,
+        all_symbols_ignored_files=res_ignored.all_symbols_ignored_files,
+    )
+    assert ws_files == [{"path": "src/all_ignored.py", "role": "impl", "ignore_reason": "inline"}]
+
+    # Floor check: 2/3 accounted symbols must floor to 0.6666 (not round to 0.6667).
+    (tmp_path / "src" / "partial.py").write_text(
+        "# @func FUNC-APP-0001\n"
+        "def tracked_a() -> int:\n    return 1\n\n"
+        "# @spurolabe-ignore: Debug helper\n"
+        "def ignored_b() -> int:\n    return 2\n\n"
+        "def stray_c() -> int:\n    return 3\n",
+        encoding="utf-8",
+    )
+    res_floor = analyze_code_attribution(
+        tmp_path,
+        src_paths=["src"],
+        test_paths=[],
+        exclude=[],
+        valid_func_ids={"FUNC-APP-0001"},
+        config=CodeAttributionConfig(mode="reachability", scope="all", enforcement="warn"),
+    )
+    assert res_floor.payload is not None
+    # 4 accounted (gen_a, gen_b, tracked_a, ignored_b) / 5 total = 0.8 exact.
+    assert res_floor.payload["metrics"]["attribution_ratio"] == 0.8
+
+    (tmp_path / "src" / "all_ignored.py").unlink()
+    res_two_thirds = analyze_code_attribution(
+        tmp_path,
+        src_paths=["src"],
+        test_paths=[],
+        exclude=[],
+        valid_func_ids={"FUNC-APP-0001"},
+        config=CodeAttributionConfig(mode="reachability", scope="all", enforcement="warn"),
+    )
+    assert res_two_thirds.payload is not None
+    assert res_two_thirds.payload["metrics"]["attribution_ratio"] == 0.6666
+    assert res_two_thirds.payload["metrics"]["unmodeled_symbols"] == 1
